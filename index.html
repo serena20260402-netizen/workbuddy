@@ -1,0 +1,4173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="工作台">
+    <meta name="theme-color" content="#5DADE2">
+    <title>我的工作台</title>
+    <!-- APP 图标 -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235DADE2'/%3E%3Ctext x='90' y='115' font-size='70' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E台%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235DADE2'/%3E%3Ctext x='90' y='115' font-size='70' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E台%3C/text%3E%3C/svg%3E">
+    <style>
+/* ===== 全局变量 ===== */
+:root {
+    --primary: #5DADE2;
+    --primary-light: #85C1E9;
+    --primary-dark: #3498DB;
+    --primary-bg: #D6EAF8;
+    --primary-bg-light: #EBF5FB;
+    --accent: #48C9B0;
+    --accent-light: #76D7C4;
+    --text-main: #2C3E50;
+    --text-secondary: #7F8C8D;
+    --text-light: #BDC3C7;
+    --bg-white: #FFFFFF;
+    --bg-page: #F8FBFD;
+    --border: #E8ECEF;
+    --shadow-sm: 0 2px 8px rgba(93, 173, 226, 0.1);
+    --shadow-md: 0 4px 16px rgba(93, 173, 226, 0.15);
+    --shadow-lg: 0 8px 32px rgba(93, 173, 226, 0.2);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --sidebar-width: 260px;
+    --header-height: 120px;
+    --bottom-nav-height: 64px;
+    --safe-area-top: env(safe-area-inset-top, 0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ===== Reset ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ===== App Container ===== */
+#app {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ===== Header ===== */
+.app-header {
+    flex-shrink: 0;
+    height: var(--header-height);
+    padding: var(--safe-area-top) 20px 12px 64px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    z-index: 10;
+}
+
+.app-header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: var(--bg-page);
+    border-radius: 24px 24px 0 0;
+}
+
+.header-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    opacity: 0.9;
+    margin-bottom: 2px;
+}
+
+.header-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.header-greeting {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 2px;
+}
+
+/* ===== Main Content ===== */
+.app-main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 16px 24px;
+    position: relative;
+    z-index: 5;
+}
+
+.module-section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.module-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Menu Toggle (Hamburger) ===== */
+.menu-toggle {
+    position: fixed;
+    top: calc(var(--safe-area-top) + 14px);
+    left: 16px;
+    z-index: 700;
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.menu-toggle span {
+    width: 18px;
+    height: 2px;
+    background: white;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.menu-toggle.active span:nth-child(1) {
+    transform: rotate(45deg) translate(4px, 4px);
+}
+.menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+.menu-toggle.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(4px, -4px);
+}
+
+/* ===== Sidebar ===== */
+.sidebar-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    max-width: 80vw;
+    background: white;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(0);
+    transition: transform 0.3s ease;
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--safe-area-top);
+}
+
+.sidebar-nav.closed {
+    transform: translateX(-100%);
+}
+
+.sidebar-header {
+    padding: 20px 16px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.sidebar-close {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: var(--primary-bg);
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--primary-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-list {
+    list-style: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.sidebar-item:active {
+    background: var(--primary-bg-light);
+}
+
+.sidebar-item.active {
+    background: var(--primary-bg);
+    border-left-color: var(--primary);
+}
+
+.sidebar-icon {
+    font-size: 20px;
+    width: 28px;
+    text-align: center;
+}
+
+.sidebar-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.sidebar-item.active .sidebar-label {
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+}
+
+.sidebar-progress .progress-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.progress-bar-wrap {
+    width: 100%;
+    height: 8px;
+    background: var(--primary-bg);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.progress-text {
+    font-size: 12px;
+    color: var(--primary-dark);
+    font-weight: 600;
+    display: block;
+    text-align: right;
+    margin-top: 4px;
+}
+
+/* ===== Bottom Nav ===== */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--bottom-nav-height) + var(--safe-area-bottom));
+    padding-bottom: var(--safe-area-bottom);
+    background: white;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+    display: flex;
+    z-index: 100;
+}
+
+.bottom-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.bn-icon {
+    font-size: 20px;
+}
+
+.bn-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.bottom-nav-item.active .bn-label {
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.bottom-nav-item:active {
+    background: var(--primary-bg-light);
+}
+
+/* ===== Card ===== */
+.card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-title-icon {
+    font-size: 20px;
+}
+
+/* ===== Buttons ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:active {
+    background: var(--primary-dark);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+}
+
+.btn-outline:active {
+    background: var(--primary-bg);
+}
+
+.btn-sm {
+    padding: 6px 14px;
+    font-size: 12px;
+}
+
+.btn-block {
+    width: 100%;
+    display: flex;
+}
+
+.btn-danger {
+    background: #E74C3C;
+    color: white;
+}
+
+/* ===== Input ===== */
+.input-field {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--bg-page);
+    font-family: inherit;
+}
+
+.input-field:focus {
+    border-color: var(--primary);
+    background: white;
+}
+
+textarea.input-field {
+    min-height: 80px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+select.input-field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237F8C8D' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+}
+
+/* ===== Todo Module ===== */
+.todo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-page);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    transition: all 0.2s;
+}
+
+.todo-item.completed {
+    opacity: 0.5;
+}
+
+.todo-item.completed .todo-text {
+    text-decoration: line-through;
+    color: var(--text-light);
+}
+
+.todo-checkbox {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border: 2px solid var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    font-size: 14px;
+    color: transparent;
+}
+
+.todo-checkbox.checked {
+    background: var(--primary);
+    color: white;
+}
+
+.todo-text {
+    flex: 1;
+    font-size: 14px;
+    word-break: break-word;
+}
+
+.todo-delete {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.todo-delete:active {
+    color: #E74C3C;
+    background: rgba(231, 76, 60, 0.1);
+}
+
+.todo-add-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.todo-add-bar .input-field {
+    flex: 1;
+}
+
+.todo-filter {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.todo-filter-btn {
+    flex: 1;
+    padding: 6px;
+    border: 1.5px solid var(--border);
+    background: white;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.todo-filter-btn.active {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    background: var(--primary-bg-light);
+}
+
+.todo-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.todo-stats span {
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+/* ===== Inspiration Module ===== */
+.inspiration-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--primary);
+}
+
+.inspiration-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.tag-vlog { background: #D4EFDF; color: #27AE60; }
+.tag-plog { background: #FADBD8; color: #E74C3C; }
+.tag-study { background: #D6EAF8; color: #2874A6; }
+.tag-idea { background: #FCF3CF; color: #B7950B; }
+
+.inspiration-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.inspiration-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.inspiration-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-light);
+}
+
+.inspiration-add-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+/* ===== Trending Module ===== */
+.trending-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.trending-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.trending-thumb {
+    width: 80px;
+    height: 80px;
+    min-width: 80px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--primary-bg), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+}
+
+.trending-info {
+    flex: 1;
+}
+
+.trending-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    line-height: 1.4;
+}
+
+.trending-account {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.trending-stats {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-light);
+}
+
+.trending-analysis {
+    background: var(--primary-bg-light);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 8px;
+}
+
+.trending-analysis-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+}
+
+.trending-analysis-list {
+    list-style: none;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+}
+
+.trending-analysis-list li::before {
+    content: '▸ ';
+    color: var(--primary);
+}
+
+.trending-adapt {
+    background: #FEF9E7;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 8px;
+}
+
+.trending-adapt-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #B7950B;
+    margin-bottom: 6px;
+}
+
+.trending-adapt-content {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+.trending-review {
+    background: var(--primary-bg);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 8px;
+}
+
+.trending-review-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+}
+
+.trending-review-content {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+.trending-review-suggestion {
+    background: white;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-main);
+    border-left: 3px solid var(--accent);
+}
+
+/* ===== English Module ===== */
+.english-content-card {
+    background: white;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.english-content-header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    padding: 20px 16px;
+    color: white;
+}
+
+.english-type {
+    font-size: 11px;
+    opacity: 0.8;
+    margin-bottom: 4px;
+}
+
+.english-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.english-source {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.english-body {
+    padding: 16px;
+}
+
+.english-text {
+    font-size: 14px;
+    line-height: 2;
+    color: var(--text-main);
+    margin-bottom: 12px;
+}
+
+.english-vocab {
+    background: var(--primary-bg-light);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 12px;
+}
+
+.english-vocab-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+}
+
+.english-vocab-item {
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.english-vocab-word {
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+.english-vocab-meaning {
+    color: var(--text-secondary);
+}
+
+.english-actions {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+}
+
+.english-actions .btn {
+    flex: 1;
+}
+
+.english-history {
+    margin-top: 16px;
+}
+
+.english-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--bg-page);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.english-history-date {
+    color: var(--text-light);
+    font-size: 11px;
+}
+
+/* ===== Weight Loss Module ===== */
+.weight-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.weight-summary-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+.weight-summary-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.weight-summary-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.weight-summary-unit {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.weight-summary-change {
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.change-down { color: #27AE60; }
+.change-up { color: #E74C3C; }
+
+.weight-chart-container {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.weight-chart {
+    width: 100%;
+    height: 200px;
+}
+
+.measurement-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.measurement-item {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.measurement-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.measurement-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.exercise-list {
+    margin-bottom: 16px;
+}
+
+.exercise-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-page);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+}
+
+.exercise-icon {
+    font-size: 20px;
+}
+
+.exercise-info {
+    flex: 1;
+}
+
+.exercise-name {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.exercise-detail {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.exercise-cal {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.exercise-delete {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* ===== Dance Module ===== */
+.dance-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.dance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.dance-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dance-level {
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.level-easy { background: #D4EFDF; color: #27AE60; }
+.level-medium { background: #FCF3CF; color: #B7950B; }
+.level-hard { background: #FADBD8; color: #E74C3C; }
+
+.dance-progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--primary-bg);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.dance-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 3px;
+    transition: width 0.3s;
+}
+
+.dance-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-light);
+}
+
+.dance-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.dance-actions .btn {
+    flex: 1;
+}
+
+/* ===== Birthday Module ===== */
+.birthday-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+}
+
+.birthday-avatar {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 50%;
+    background: var(--primary-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.birthday-info {
+    flex: 1;
+}
+
+.birthday-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.birthday-date {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.birthday-countdown {
+    text-align: right;
+}
+
+.birthday-days {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.birthday-days-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.birthday-card.urgent {
+    border-left: 4px solid #E74C3C;
+}
+
+.birthday-card.urgent .birthday-days {
+    color: #E74C3C;
+}
+
+/* ===== Outfit Module ===== */
+.outfit-section {
+    margin-bottom: 20px;
+}
+
+.outfit-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.outfit-model-container {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: center;
+}
+
+.outfit-model {
+    width: 140px;
+    height: 320px;
+    position: relative;
+}
+
+.outfit-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.outfit-upload-item {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    background: var(--primary-bg-light);
+    border: 2px dashed var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.outfit-upload-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.outfit-upload-placeholder {
+    font-size: 24px;
+    color: var(--primary);
+}
+
+.outfit-upload-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.outfit-delete {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    border: none;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.outfit-measurements {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.outfit-measurement-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--bg-page);
+    border-radius: var(--radius-sm);
+}
+
+.outfit-measurement-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.outfit-measurement-input {
+    width: 60px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    text-align: center;
+    outline: none;
+}
+
+.outfit-measurement-input:focus {
+    border-color: var(--primary);
+}
+
+.outfit-saved-looks {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.outfit-look-card {
+    background: white;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.outfit-look-images {
+    display: flex;
+    gap: 2px;
+    overflow-x: hidden;
+    height: 100px;
+}
+
+.outfit-look-images img {
+    height: 100%;
+    width: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.outfit-look-info {
+    padding: 8px 10px;
+}
+
+.outfit-look-name {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.outfit-look-date {
+    font-size: 10px;
+    color: var(--text-light);
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 500;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.2s;
+}
+
+.modal {
+    background: white;
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px 16px calc(16px + var(--safe-area-bottom));
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.modal-title {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.modal-close {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: var(--primary-bg);
+    border-radius: 50%;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--primary-dark);
+}
+
+.modal-body {
+    margin-bottom: 16px;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.form-row {
+    display: flex;
+    gap: 10px;
+}
+
+.form-row .form-group {
+    flex: 1;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 10px;
+}
+
+.modal-footer .btn {
+    flex: 1;
+}
+
+/* ===== Empty State ===== */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+}
+
+.empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+}
+
+.empty-state-text {
+    font-size: 14px;
+}
+
+/* ===== Section Header ===== */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    margin-top: 4px;
+}
+
+.section-header-title {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-header-subtitle {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+/* ===== Tab Bar ===== */
+.tab-bar {
+    display: flex;
+    gap: 4px;
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tab-btn.active {
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+}
+
+/* ===== Misc ===== */
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.badge-primary {
+    background: var(--primary-bg);
+    color: var(--primary-dark);
+}
+
+.badge-accent {
+    background: #D4EFDF;
+    color: #27AE60;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-light);
+    border-radius: 2px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ===== Responsive ===== */
+@media (min-width: 768px) {
+    .app-main {
+        max-width: 600px;
+        margin: 0 auto;
+        width: 100%;
+    }
+    
+    .menu-toggle {
+        left: 50%;
+        transform: translateX(-50%);
+        right: auto;
+    }
+    
+    .sidebar-nav {
+        max-width: 320px;
+    }
+}
+
+</style>
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部状态栏 -->
+        <header class="app-header">
+            <div class="header-date">
+                <span class="date-day" id="currentDate"></span>
+                <span class="date-week" id="currentWeek"></span>
+            </div>
+            <h1 class="header-title">我的工作台</h1>
+            <div class="header-greeting" id="greeting"></div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="app-main" id="mainContent">
+            <!-- 内容通过 JS 动态渲染 -->
+        </main>
+
+        <!-- 左侧固定任务栏 -->
+        <nav class="sidebar-nav" id="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">功能导航</span>
+                <button class="sidebar-close" id="sidebarClose">✕</button>
+            </div>
+            <ul class="sidebar-list" id="sidebarList">
+                <li class="sidebar-item active" data-module="todo">
+                    <span class="sidebar-icon">1</span>
+                    <span class="sidebar-label">每日待办</span>
+                </li>
+                <li class="sidebar-item" data-module="inspiration">
+                    <span class="sidebar-icon">2</span>
+                    <span class="sidebar-label">选题灵感收集</span>
+                </li>
+                <li class="sidebar-item" data-module="trending">
+                    <span class="sidebar-icon">3</span>
+                    <span class="sidebar-label">爆款视频拆析</span>
+                </li>
+                <li class="sidebar-item" data-module="english">
+                    <span class="sidebar-icon">4</span>
+                    <span class="sidebar-label">英语学习</span>
+                </li>
+                <li class="sidebar-item" data-module="weightloss">
+                    <span class="sidebar-icon">5</span>
+                    <span class="sidebar-label">减重任务</span>
+                </li>
+                <li class="sidebar-item" data-module="dance">
+                    <span class="sidebar-icon">6</span>
+                    <span class="sidebar-label">舞蹈学习</span>
+                </li>
+                <li class="sidebar-item" data-module="birthday">
+                    <span class="sidebar-icon">7</span>
+                    <span class="sidebar-label">生日提醒</span>
+                </li>
+                <li class="sidebar-item" data-module="outfit">
+                    <span class="sidebar-icon">8</span>
+                    <span class="sidebar-label">穿搭搭配</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="sidebar-progress">
+                    <span class="progress-label">今日完成度</span>
+                    <div class="progress-bar-wrap">
+                        <div class="progress-bar" id="todayProgress" style="width: 0%"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">0%</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 左侧菜单按钮（常驻左上角，用于打开/收起侧边栏） -->
+        <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <style>
+            .bn-icon {
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--text-secondary);
+            }
+            .bottom-nav-item.active .bn-icon {
+                color: var(--primary-dark);
+            }
+            .sidebar-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                background: var(--primary-bg);
+                color: var(--primary-dark);
+                font-weight: 700;
+                font-size: 13px;
+            }
+            .sidebar-item.active .sidebar-icon {
+                background: var(--primary);
+                color: white;
+            }
+        </style>
+    </div>
+
+    <!-- 模态弹窗 -->
+    <div class="modal-overlay" id="modalOverlay"></div>
+
+    <script>
+/**
+ * Storage - localStorage 持久化存储层
+ * 统一管理所有模块的数据读写
+ */
+const Storage = {
+    prefix: 'workbuddy_',
+
+    get(key, defaultValue = null) {
+        try {
+            const data = localStorage.getItem(this.prefix + key);
+            return data ? JSON.parse(data) : defaultValue;
+        } catch (e) {
+            console.error('Storage get error:', e);
+            return defaultValue;
+        }
+    },
+
+    set(key, value) {
+        try {
+            localStorage.setItem(this.prefix + key, JSON.stringify(value));
+            return true;
+        } catch (e) {
+            console.error('Storage set error:', e);
+            return false;
+        }
+    },
+
+    remove(key) {
+        localStorage.removeItem(this.prefix + key);
+    },
+
+    // 获取今天日期字符串 YYYY-MM-DD
+    today() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    },
+
+    // 格式化日期显示
+    formatDate(dateStr) {
+        const d = new Date(dateStr);
+        return `${d.getMonth() + 1}月${d.getDate()}日`;
+    },
+
+    // 获取星期几
+    getWeek(date = new Date()) {
+        const weeks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        return weeks[date.getDay()];
+    },
+
+    // 计算两个日期间隔天数
+    daysBetween(date1, date2) {
+        const d1 = new Date(date1);
+        const d2 = new Date(date2);
+        const diff = Math.abs(d2 - d1);
+        return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    },
+
+    // 获取下几个生日日期（处理年度）
+    nextBirthday(month, day) {
+        const now = new Date();
+        let bd = new Date(now.getFullYear(), month - 1, day);
+        if (bd < now) {
+            bd = new Date(now.getFullYear() + 1, month - 1, day);
+        }
+        return bd;
+    },
+
+    // 倒计时天数
+    countdownTo(date) {
+        const now = new Date();
+        const diff = date - now;
+        return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    }
+};
+
+
+/**
+ * 每日待办模块
+ */
+const TodoModule = {
+    todos: [],
+
+    init() {
+        this.todos = Storage.get('todos', []);
+        // 如果当天还没有待办，加载默认模板
+        const todayTodos = this.todos.filter(t => t.date === Storage.today());
+        if (todayTodos.length === 0) {
+            this.loadDefaultTodos();
+        }
+        this.render();
+        this.bindEvents();
+    },
+
+    loadDefaultTodos() {
+        const defaults = [
+            { text: '发布一条小红书内容', done: false },
+            { text: '收集3个灵感选题', done: false },
+            { text: '拆解1条爆款视频', done: false },
+            { text: '英语学习15分钟', done: false },
+            { text: '运动30分钟', done: false },
+            { text: '复盘今日发布内容数据', done: false }
+        ];
+        defaults.forEach(d => {
+            this.todos.push({
+                id: Date.now() + Math.random(),
+                text: d.text,
+                done: d.done,
+                date: Storage.today(),
+                createdAt: Date.now()
+            });
+        });
+        Storage.set('todos', this.todos);
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+        const today = Storage.today();
+        const todayTodos = this.todos.filter(t => t.date === today);
+        const completed = todayTodos.filter(t => t.done).length;
+        const total = todayTodos.length;
+        const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+        container.innerHTML = `
+            <div class="module-section active" id="todoSection">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">每日待办</div>
+                        <div class="section-header-subtitle">${Storage.formatDate(today)} ${Storage.getWeek()}</div>
+                    </div>
+                    <div class="badge badge-primary" style="font-size:12px;padding:4px 12px">${completed}/${total}</div>
+                </div>
+
+                <div class="todo-stats">
+                    <span>已完成 <strong>${completed}</strong> 项</span>
+                    <span>待完成 <strong>${total - completed}</strong> 项</span>
+                </div>
+
+                <div class="todo-filter">
+                    <button class="todo-filter-btn active" data-filter="today">今日</button>
+                    <button class="todo-filter-btn" data-filter="completed">已完成</button>
+                    <button class="todo-filter-btn" data-filter="all">全部</button>
+                </div>
+
+                <div id="todoList"></div>
+
+                <div class="todo-add-bar">
+                    <input type="text" class="input-field" id="todoInput" placeholder="添加新任务..." maxlength="100">
+                    <button class="btn btn-primary btn-sm" id="todoAddBtn">添加</button>
+                </div>
+            </div>
+        `;
+
+        this.renderTodoList('today');
+        this.updateProgress();
+    },
+
+    renderTodoList(filter = 'today') {
+        const listEl = document.getElementById('todoList');
+        const today = Storage.today();
+        let items = [];
+
+        if (filter === 'today') {
+            items = this.todos.filter(t => t.date === today);
+        } else if (filter === 'completed') {
+            items = this.todos.filter(t => t.done);
+        } else {
+            items = this.todos;
+        }
+
+        if (items.length === 0) {
+            listEl.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <div class="empty-state-text">暂无任务，快来添加吧！</div>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = items.map(item => `
+            <div class="todo-item ${item.done ? 'completed' : ''}">
+                <div class="todo-checkbox ${item.done ? 'checked' : ''}" data-id="${item.id}">
+                    ${item.done ? '✓' : ''}
+                </div>
+                <span class="todo-text">${this.escapeHtml(item.text)}</span>
+                <button class="todo-delete" data-id="${item.id}">✕</button>
+            </div>
+        `).join('');
+    },
+
+    bindEvents() {
+        const container = document.getElementById('mainContent');
+
+        // 添加任务
+        const addBtn = document.getElementById('todoAddBtn');
+        const input = document.getElementById('todoInput');
+
+        if (addBtn) {
+            addBtn.addEventListener('click', () => this.addTodo());
+        }
+        if (input) {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.addTodo();
+            });
+        }
+
+        // 任务操作（勾选/删除）
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('todo-checkbox')) {
+                const id = e.target.dataset.id;
+                this.toggleTodo(id);
+            }
+            if (e.target.classList.contains('todo-delete')) {
+                const id = e.target.dataset.id;
+                this.deleteTodo(id);
+            }
+        });
+
+        // 筛选
+        container.querySelectorAll('.todo-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('.todo-filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.renderTodoList(btn.dataset.filter);
+            });
+        });
+    },
+
+    addTodo() {
+        const input = document.getElementById('todoInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        this.todos.push({
+            id: Date.now() + Math.random(),
+            text: text,
+            done: false,
+            date: Storage.today(),
+            createdAt: Date.now()
+        });
+        Storage.set('todos', this.todos);
+        input.value = '';
+
+        // 获取当前筛选状态
+        const activeFilter = document.querySelector('.todo-filter-btn.active');
+        const filter = activeFilter ? activeFilter.dataset.filter : 'today';
+        this.renderTodoList(filter);
+
+        // 更新统计
+        this.updateStats();
+        this.updateProgress();
+    },
+
+    toggleTodo(id) {
+        const todo = this.todos.find(t => String(t.id) === String(id));
+        if (todo) {
+            todo.done = !todo.done;
+            Storage.set('todos', this.todos);
+            const activeFilter = document.querySelector('.todo-filter-btn.active');
+            this.renderTodoList(activeFilter ? activeFilter.dataset.filter : 'today');
+            this.updateStats();
+            this.updateProgress();
+        }
+    },
+
+    deleteTodo(id) {
+        this.todos = this.todos.filter(t => String(t.id) !== String(id));
+        Storage.set('todos', this.todos);
+        const activeFilter = document.querySelector('.todo-filter-btn.active');
+        this.renderTodoList(activeFilter ? activeFilter.dataset.filter : 'today');
+        this.updateStats();
+        this.updateProgress();
+    },
+
+    updateStats() {
+        const today = Storage.today();
+        const todayTodos = this.todos.filter(t => t.date === today);
+        const completed = todayTodos.filter(t => t.done).length;
+        const total = todayTodos.length;
+
+        const statsEl = document.querySelector('.todo-stats');
+        if (statsEl) {
+            statsEl.innerHTML = `
+                <span>已完成 <strong>${completed}</strong> 项</span>
+                <span>待完成 <strong>${total - completed}</strong> 项</span>
+            `;
+        }
+
+        const badge = document.querySelector('.badge.badge-primary');
+        if (badge) {
+            badge.textContent = `${completed}/${total}`;
+        }
+    },
+
+    updateProgress() {
+        const today = Storage.today();
+        const todayTodos = this.todos.filter(t => t.date === today);
+        const completed = todayTodos.filter(t => t.done).length;
+        const total = todayTodos.length;
+        const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+        const progressBar = document.getElementById('todayProgress');
+        const progressText = document.getElementById('progressText');
+        if (progressBar) progressBar.style.width = percent + '%';
+        if (progressText) progressText.textContent = percent + '%';
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+};
+
+
+/**
+ * 选题灵感收集模块
+ */
+const InspirationModule = {
+    inspirations: [],
+
+    init() {
+        this.inspirations = Storage.get('inspirations', []);
+        if (this.inspirations.length === 0) {
+            this.loadDefaultData();
+        }
+        this.render();
+    },
+
+    loadDefaultData() {
+        const defaults = [
+            {
+                id: Date.now() + Math.random(),
+                tag: 'vlog',
+                title: '一天社工考研人的备考Vlog',
+                desc: '记录从早到晚的备考日常，展示学习桌面、时间安排、复习计划，用"挑战一天学习10小时"引入',
+                date: Storage.today(),
+                account: 'vlog账号'
+            },
+            {
+                id: Date.now() + Math.random() + 1,
+                tag: 'plog',
+                title: '社工考研笔记Plog分享',
+                desc: '拍精美笔记照片+文字标注重点，用"这样记笔记效率翻倍"吸引同频人群',
+                date: Storage.today(),
+                account: 'plog账号'
+            },
+            {
+                id: Date.now() + Math.random() + 2,
+                tag: 'study',
+                title: '社会工作三大方法对比速记',
+                desc: '个案工作/小组工作/社区工作，用表格对比法拆解核心区别和适用场景',
+                date: Storage.today(),
+                account: '社工考研账号'
+            }
+        ];
+        this.inspirations = defaults;
+        Storage.set('inspirations', this.inspirations);
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+        const tagLabels = {
+            'vlog': 'Vlog',
+            'plog': 'Plog',
+            'study': '社工考研',
+            'idea': '通用灵感'
+        };
+
+        container.innerHTML = `
+            <div class="module-section active">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">选题灵感收集</div>
+                        <div class="section-header-subtitle">每日灵感来源，二创改编素材库</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="inspirationAddBtn">+ 新增</button>
+                </div>
+
+                <div class="inspiration-add-bar">
+                    <select class="input-field" id="inspirationTagSelect" style="max-width:120px">
+                        <option value="vlog">Vlog</option>
+                        <option value="plog">Plog</option>
+                        <option value="study">社工考研</option>
+                        <option value="idea">通用灵感</option>
+                    </select>
+                    <input type="text" class="input-field" id="inspirationInput" placeholder="输入灵感选题..." maxlength="60">
+                    <button class="btn btn-primary btn-sm" id="inspirationQuickAdd">添加</button>
+                </div>
+
+                <div class="tab-bar">
+                    <button class="tab-btn active" data-tag="all">全部</button>
+                    <button class="tab-btn" data-tag="vlog">Vlog</button>
+                    <button class="tab-btn" data-tag="plog">Plog</button>
+                    <button class="tab-btn" data-tag="study">社工考研</button>
+                    <button class="tab-btn" data-tag="idea">通用</button>
+                </div>
+
+                <div id="inspirationList"></div>
+            </div>
+        `;
+
+        this.renderList('all');
+        this.bindEvents();
+    },
+
+    renderList(filter = 'all') {
+        const listEl = document.getElementById('inspirationList');
+        let items = this.inspirations;
+
+        if (filter !== 'all') {
+            items = items.filter(i => i.tag === filter);
+        }
+
+        // 按日期倒序
+        items = items.sort((a, b) => b.id - a.id);
+
+        if (items.length === 0) {
+            listEl.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">💡</div>
+                    <div class="empty-state-text">还没有灵感，快来收集吧！</div>
+                </div>
+            `;
+            return;
+        }
+
+        const tagLabels = {
+            'vlog': 'Vlog选题',
+            'plog': 'Plog选题',
+            'study': '社工考研',
+            'idea': '通用灵感'
+        };
+
+        listEl.innerHTML = items.map(item => `
+            <div class="inspiration-card">
+                <span class="inspiration-tag tag-${item.tag}">${tagLabels[item.tag] || '灵感'}</span>
+                <div class="inspiration-title">${this.escapeHtml(item.title)}</div>
+                ${item.desc ? `<div class="inspiration-desc">${this.escapeHtml(item.desc)}</div>` : ''}
+                <div class="inspiration-meta">
+                    <span>${Storage.formatDate(item.date)}</span>
+                    ${item.account ? `<span>${item.account}</span>` : ''}
+                    <button class="todo-delete" data-id="${item.id}" style="width:24px;height:24px;font-size:14px">✕</button>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    bindEvents() {
+        const container = document.getElementById('mainContent');
+
+        // 快速添加
+        const quickAddBtn = document.getElementById('inspirationQuickAdd');
+        const input = document.getElementById('inspirationInput');
+        const tagSelect = document.getElementById('inspirationTagSelect');
+
+        if (quickAddBtn) {
+            quickAddBtn.addEventListener('click', () => this.quickAdd());
+        }
+        if (input) {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.quickAdd();
+            });
+        }
+
+        // 标签筛选
+        container.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.renderList(btn.dataset.tag);
+            });
+        });
+
+        // 删除
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('todo-delete')) {
+                const id = e.target.dataset.id;
+                this.deleteInspiration(id);
+            }
+        });
+
+        // 新增弹窗按钮（如果存在）
+        const addBtn = document.getElementById('inspirationAddBtn');
+        if (addBtn) {
+            addBtn.addEventListener('click', () => this.showAddModal());
+        }
+    },
+
+    quickAdd() {
+        const input = document.getElementById('inspirationInput');
+        const tagSelect = document.getElementById('inspirationTagSelect');
+        const text = input.value.trim();
+        if (!text) return;
+
+        this.inspirations.push({
+            id: Date.now() + Math.random(),
+            tag: tagSelect.value,
+            title: text,
+            desc: '',
+            date: Storage.today(),
+            account: tagSelect.value === 'vlog' ? 'vlog账号' : (tagSelect.value === 'plog' ? 'plog账号' : (tagSelect.value === 'study' ? '社工考研账号' : ''))
+        });
+
+        Storage.set('inspirations', this.inspirations);
+        input.value = '';
+
+        const activeTab = document.querySelector('.tab-btn.active');
+        this.renderList(activeTab ? activeTab.dataset.tag : 'all');
+    },
+
+    showAddModal() {
+        const modal = App.createModal('新增灵感选题', `
+            <div class="form-group">
+                <label class="form-label">分类标签</label>
+                <select class="input-field" id="modalTag">
+                    <option value="vlog">Vlog选题</option>
+                    <option value="plog">Plog选题</option>
+                    <option value="study">社工考研</option>
+                    <option value="idea">通用灵感</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">选题标题</label>
+                <input type="text" class="input-field" id="modalTitle" placeholder="如：考研倒计时30天备考Vlog">
+            </div>
+            <div class="form-group">
+                <label class="form-label">灵感描述/切入点</label>
+                <textarea class="input-field" id="modalDesc" placeholder="描述内容方向、拍摄思路、文案钩子等..."></textarea>
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            const tag = document.getElementById('modalTag').value;
+            const title = document.getElementById('modalTitle').value.trim();
+            const desc = document.getElementById('modalDesc').value.trim();
+            if (!title) return;
+
+            this.inspirations.push({
+                id: Date.now() + Math.random(),
+                tag, title, desc,
+                date: Storage.today(),
+                account: tag === 'vlog' ? 'vlog账号' : (tag === 'plog' ? 'plog账号' : (tag === 'study' ? '社工考研账号' : ''))
+            });
+            Storage.set('inspirations', this.inspirations);
+            App.closeModal();
+            this.render();
+        });
+    },
+
+    deleteInspiration(id) {
+        this.inspirations = this.inspirations.filter(i => String(i.id) !== String(id));
+        Storage.set('inspirations', this.inspirations);
+        const activeTab = document.querySelector('.tab-btn.active');
+        this.renderList(activeTab ? activeTab.dataset.tag : 'all');
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+};
+
+
+/**
+ * 爆款视频热点拆析模块
+ * 针对小红书爆款进行拆解，适配 vlog/plog 和社工考研两个账号
+ */
+const TrendingModule = {
+    trendingData: [],
+
+    init() {
+        this.trendingData = Storage.get('trending', []);
+        if (this.trendingData.length === 0) {
+            this.loadDefaultData();
+        }
+        this.render();
+    },
+
+    loadDefaultData() {
+        const defaults = [
+            {
+                id: Date.now() + Math.random(),
+                title: '考研人的一天 | 5点起床挑战连续学习12小时',
+                account: '考研日记本',
+                platform: '小红书',
+                likes: '12.3w',
+                comments: '3.2k',
+                collects: '8.9w',
+                thumb: '📚',
+                date: Storage.today(),
+                analysis: [
+                    '标题钩子：5点起床+12小时学习=极端反差制造好奇',
+                    '封面风格：暖色调台灯+手写日历，营造沉浸感',
+                    '节奏控制：每3-5分钟插入一个"卡点"（困了/到饭点/完成任务）',
+                    '情绪线：从"挣扎"到"坚持"到"成就感"的弧形叙事'
+                ],
+                adapt: '【vlog改编】改成"社工考研人的一天"，同样用5点起床做钩子，但加入社工专业相关元素：社会工作伦理案例分析、社区调研实地记录、个案工作模拟等，让垂直受众更有代入感。结尾加"社工考研人不容易，但我们在路上"共情收尾。',
+                review: '上次发的"学习日常"播放量只有500+，问题在于：①开头没有足够强的钩子，进入正题太慢；②缺少卡点，节奏平淡；③没有明确的目标挑战感。优化方向：开头前3秒抛出"挑战"概念，加入计时器/进度条等视觉元素。'
+            },
+            {
+                id: Date.now() + Math.random() + 1,
+                title: '我的极简笔记法｜用1页纸搞定一整章知识点',
+                account: '小鹿学习笔记',
+                platform: '小红书',
+                likes: '8.7w',
+                comments: '1.5k',
+                collects: '15.2w',
+                thumb: '✏️',
+                date: Storage.today(),
+                analysis: [
+                    '标题公式：极简+具体数量+效果承诺',
+                    '封面：手写笔记实拍+标注关键词，视觉清晰',
+                    '内容结构：问题引入→方法拆解（3步）→前后对比',
+                    '互动引导：评论区附完整笔记模板，引导收藏'
+                ],
+                adapt: '【plog改编】社工考研版"极简笔记法"：用1页纸梳理社会工作理论流派（弗洛伊德/埃里克森/皮亚杰），每页用不同色系区分理论，拍照做Plog，搭配"这样记笔记社工理论不搞混"标题。',
+                review: '上次发布的笔记分享Plog互动率低。原因：①照片构图不够整齐，文字标注太密；②没有给出可复制的模板。优化：统一拍照角度和滤镜，用Canva做标注模板，结尾引导评论"扣1送模板"。'
+            },
+            {
+                id: Date.now() + Math.random() + 2,
+                title: '社会工作考研｜3分钟搞懂个案工作流程',
+                account: '社工学姐',
+                platform: '小红书',
+                likes: '6.5w',
+                comments: '980',
+                collects: '12.1w',
+                thumb: '🎓',
+                date: Storage.today(),
+                analysis: [
+                    '标题精准：3分钟+个案工作流程=低门槛+高信息量',
+                    '内容形式：口播+PPT动画，节奏快不拖沓',
+                    '知识拆解：接案→预估→计划→介入→评估→结案，6步清晰',
+                    '钩子设计：开头用"考研必考5分大题"制造紧迫感'
+                ],
+                adapt: '【社工考研账号】直接参考此结构做"小组工作四大模式"拆解：社会目标模式/互惠模式/治疗模式/发展性模式。用同样的"3分钟+必考"钩子，PPT动画用蓝色系保持视觉统一。评论区附记忆口诀。',
+                review: '上次发的知识类视频完播率只有35%。分析：①前10秒信息密度太低，观众流失；②PPT文字太多，手机端看不清。优化：开头10秒直接给"这题年年考"的钩子，PPT每页不超过20字，字号加大，口播节奏加快。'
+            }
+        ];
+        this.trendingData = defaults;
+        Storage.set('trending', this.trendingData);
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+        container.innerHTML = `
+            <div class="module-section active">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">爆款视频热点拆析</div>
+                        <div class="section-header-subtitle">小红书爆款拆解 + 二创改编 + 复盘优化</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="trendingAddBtn">+ 新增拆解</button>
+                </div>
+
+                <div class="tab-bar">
+                    <button class="tab-btn active" data-tab="all">全部拆解</button>
+                    <button class="tab-btn" data-tab="vlog">Vlog适配</button>
+                    <button class="tab-btn" data-tab="plog">Plog适配</button>
+                    <button class="tab-btn" data-tab="study">社工考研</button>
+                </div>
+
+                <div id="trendingList"></div>
+            </div>
+        `;
+
+        this.renderList('all');
+        this.bindEvents();
+    },
+
+    renderList(filter = 'all') {
+        const listEl = document.getElementById('trendingList');
+        let items = this.trendingData.sort((a, b) => b.id - a.id);
+
+        if (filter !== 'all') {
+            items = items.filter(i => {
+                if (!i.adapt) return false;
+                return i.adapt.includes(filter) || i.adapt.includes(filter);
+            });
+        }
+
+        if (items.length === 0) {
+            listEl.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔥</div>
+                    <div class="empty-state-text">还没有拆解记录，快去发现爆款！</div>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = items.map(item => `
+            <div class="trending-card">
+                <div class="trending-header">
+                    <div class="trending-thumb">视频</div>
+                    <div class="trending-info">
+                        <div class="trending-title">${this.escapeHtml(item.title)}</div>
+                        <div class="trending-account">@${this.escapeHtml(item.account)}</div>
+                        <div class="trending-stats">
+                            <span>❤️ ${item.likes}</span>
+                            <span>💬 ${item.comments}</span>
+                            <span>⭐ ${item.collects}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trending-analysis">
+                    <div class="trending-analysis-title">爆款拆解</div>
+                    <ul class="trending-analysis-list">
+                        ${item.analysis.map(a => `<li>${this.escapeHtml(a)}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="trending-adapt">
+                    <div class="trending-adapt-title">二创改编方案</div>
+                    <div class="trending-adapt-content">${this.escapeHtml(item.adapt)}</div>
+                </div>
+
+                <div class="trending-review">
+                    <div class="trending-review-title">复盘与优化建议</div>
+                    <div class="trending-review-content">${this.escapeHtml(item.review)}</div>
+                    <div class="trending-review-suggestion">建议: ${this.getSuggestion(item)}</div>
+                </div>
+
+                <div class="inspiration-meta">
+                    <span>${Storage.formatDate(item.date)}</span>
+                    <button class="todo-delete" data-id="${item.id}" style="width:24px;height:24px;font-size:14px">✕</button>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    getSuggestion(item) {
+        const suggestions = [
+            '下次可以尝试在开头前3秒加入更强钩子，用数字+挑战制造好奇',
+            '建议统一封面风格，形成视觉品牌辨识度，提高主页转化率',
+            '评论区可以引导"扣1送模板/资料"提升互动率',
+            '注意加入CTA引导关注，每条内容结尾固定一句关注引导语',
+            '可以做成系列内容，如"社工考研3分钟"固定栏目，培养追更习惯',
+            '尝试在内容中加入自己的观点/吐槽，增加人格化标签'
+        ];
+        return suggestions[Math.floor(Math.random() * suggestions.length)];
+    },
+
+    bindEvents() {
+        const container = document.getElementById('mainContent');
+
+        container.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.renderList(btn.dataset.tab);
+            });
+        });
+
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('todo-delete')) {
+                const id = e.target.dataset.id;
+                this.deleteItem(id);
+            }
+        });
+
+        const addBtn = document.getElementById('trendingAddBtn');
+        if (addBtn) {
+            addBtn.addEventListener('click', () => this.showAddModal());
+        }
+    },
+
+    showAddModal() {
+        const modal = App.createModal('新增爆款拆解', `
+            <div class="form-group">
+                <label class="form-label">视频标题</label>
+                <input type="text" class="input-field" id="trTitle" placeholder="粘贴爆款视频标题">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">账号名</label>
+                    <input type="text" class="input-field" id="trAccount" placeholder="原作者账号">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">点赞数</label>
+                    <input type="text" class="input-field" id="trLikes" placeholder="如 5.2w">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">爆款拆解（每行一条）</label>
+                <textarea class="input-field" id="trAnalysis" placeholder="拆解爆款元素，每行一条..." style="min-height:100px"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">二创改编方案</label>
+                <textarea class="input-field" id="trAdapt" placeholder="如何改编适配你的账号..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">复盘与优化</label>
+                <textarea class="input-field" id="trReview" placeholder="复盘上次发布内容的问题和优化方向..."></textarea>
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            const title = document.getElementById('trTitle').value.trim();
+            if (!title) return;
+
+            this.trendingData.push({
+                id: Date.now() + Math.random(),
+                title,
+                account: document.getElementById('trAccount').value.trim() || '未知',
+                likes: document.getElementById('trLikes').value.trim() || '0',
+                comments: '0',
+                collects: '0',
+                thumb: '视频',
+                date: Storage.today(),
+                analysis: document.getElementById('trAnalysis').value.split('\n').filter(s => s.trim()),
+                adapt: document.getElementById('trAdapt').value.trim(),
+                review: document.getElementById('trReview').value.trim()
+            });
+            Storage.set('trending', this.trendingData);
+            App.closeModal();
+            this.render();
+        });
+    },
+
+    deleteItem(id) {
+        this.trendingData = this.trendingData.filter(t => String(t.id) !== String(id));
+        Storage.set('trending', this.trendingData);
+        const activeTab = document.querySelector('.tab-btn.active');
+        this.renderList(activeTab ? activeTab.dataset.tab : 'all');
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+};
+
+
+/**
+ * 英语学习模块
+ * 每日推送TED演讲或口语短文
+ */
+const EnglishModule = {
+    contents: [],
+    history: [],
+
+    init() {
+        this.contents = this.getContentLibrary();
+        this.history = Storage.get('englishHistory', []);
+        this.render();
+    },
+
+    getContentLibrary() {
+        return [
+            {
+                type: 'TED演讲片段',
+                title: 'How to Make Stress Your Friend',
+                source: 'Kelly McGonigal | TED',
+                text: `I want to stop treating stress as the enemy and instead see it as a positive part of life. When you choose to view your stress response as helpful, you create the biology of courage. When you choose to connect with others under stress, you can create resilience.`,
+                vocab: [
+                    { word: 'stress', meaning: '压力' },
+                    { word: 'response', meaning: '反应；回应' },
+                    { word: 'biology', meaning: '生物学；生理机制' },
+                    { word: 'courage', meaning: '勇气' },
+                    { word: 'resilience', meaning: '韧性；恢复力' }
+                ]
+            },
+            {
+                type: '口语短文',
+                title: 'Morning Routine',
+                source: 'Daily English Practice',
+                text: `I usually wake up at six in the morning. The first thing I do is drink a glass of water and stretch for a few minutes. Then I like to spend twenty minutes reading a book or listening to a podcast while having breakfast. This quiet time helps me set the tone for the whole day.`,
+                vocab: [
+                    { word: 'routine', meaning: '日常；惯例' },
+                    { word: 'stretch', meaning: '伸展；拉伸' },
+                    { word: 'podcast', meaning: '播客' },
+                    { word: 'set the tone', meaning: '定下基调' },
+                    { word: 'quiet', meaning: '安静的' }
+                ]
+            },
+            {
+                type: 'TED演讲片段',
+                title: 'The Power of Vulnerability',
+                source: 'Brené Brown | TED',
+                text: `Vulnerability is not weakness. It is our most accurate measure of courage. When we were willing to be imperfect and authentic, that is when we truly connect with others. We don't have to be perfect to be worthy of love and belonging.`,
+                vocab: [
+                    { word: 'vulnerability', meaning: '脆弱性' },
+                    { word: 'measure', meaning: '衡量标准' },
+                    { word: 'courage', meaning: '勇气' },
+                    { word: 'authentic', meaning: '真实的' },
+                    { word: 'belonging', meaning: '归属感' }
+                ]
+            },
+            {
+                type: '口语短文',
+                title: 'Talking About Hobbies',
+                source: 'Spoken English Daily',
+                text: `In my free time, I enjoy doing a variety of things. I'm really into photography because it allows me to capture beautiful moments. I also love cooking — trying out new recipes is always exciting. On weekends, I often go hiking with friends to enjoy nature and get some exercise.`,
+                vocab: [
+                    { word: "be into", meaning: '对…感兴趣' },
+                    { word: 'capture', meaning: '捕捉；记录' },
+                    { word: 'recipe', meaning: '食谱；做法' },
+                    { word: 'hiking', meaning: '徒步旅行' },
+                    { word: 'variety', meaning: '多样性；多种' }
+                ]
+            },
+            {
+                type: 'TED演讲片段',
+                title: 'Grit: The Power of Passion',
+                source: 'Angela Duckworth | TED',
+                text: `Grit is passion and perseverance for very long-term goals. Grit is having stamina. Grit is sticking with your future, day in, day out. Not just for the week, not just for the month, but for years. And working really hard to make that future a reality.`,
+                vocab: [
+                    { word: 'grit', meaning: '毅力；坚毅' },
+                    { word: 'perseverance', meaning: '坚持不懈' },
+                    { word: 'stamina', meaning: '耐力' },
+                    { word: 'stick with', meaning: '坚持；紧跟' },
+                    { word: 'reality', meaning: '现实' }
+                ]
+            },
+            {
+                type: '口语短文',
+                title: 'At the Coffee Shop',
+                source: 'Daily Conversations',
+                text: `Could I get a large iced latte, please? With oat milk if you have it. Actually, make it a medium — I'm trying to cut back on caffeine. Do you have any sugar-free syrup? I'd also like a blueberry muffin if they're still warm.`,
+                vocab: [
+                    { word: 'iced latte', meaning: '冰拿铁' },
+                    { word: 'oat milk', meaning: '燕麦奶' },
+                    { word: 'cut back', meaning: '减少' },
+                    { word: 'caffeine', meaning: '咖啡因' },
+                    { word: 'syrup', meaning: '糖浆' }
+                ]
+            }
+        ];
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+        const todayIndex = this.getTodayContentIndex();
+        const content = this.contents[todayIndex];
+        const today = Storage.today();
+
+        container.innerHTML = `
+            <div class="module-section active">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">英语学习</div>
+                        <div class="section-header-subtitle">每日一篇 TED/口语短文练习</div>
+                    </div>
+                </div>
+
+                <div class="english-content-card">
+                    <div class="english-content-header">
+                        <div class="english-type">${content.type}</div>
+                        <div class="english-title">${content.title}</div>
+                        <div class="english-source">来源：${content.source}</div>
+                    </div>
+                    <div class="english-body">
+                        <div class="english-text" id="englishText">${this.escapeHtml(content.text)}</div>
+                        <div class="english-vocab">
+                            <div class="english-vocab-title">重点词汇</div>
+                            ${content.vocab.map(v => `
+                                <div class="english-vocab-item">
+                                    <span class="english-vocab-word">${v.word}</span>
+                                    <span class="english-vocab-meaning"> ${v.meaning}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="english-actions">
+                        <button class="btn btn-outline btn-sm" id="readAloudBtn">🔊 朗读</button>
+                        <button class="btn btn-outline btn-sm" id="markDoneBtn">✓ 已学习</button>
+                        <button class="btn btn-primary btn-sm" id="nextContentBtn">下一篇 →</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-title-icon">@</span>
+                        学习记录
+                    </div>
+                    <div id="englishHistoryList"></div>
+                </div>
+            </div>
+        `;
+
+        this.renderHistory();
+        this.bindEvents(content, todayIndex);
+    },
+
+    getTodayContentIndex() {
+        const today = new Date();
+        const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+        return dayOfYear % this.contents.length;
+    },
+
+    renderHistory() {
+        const listEl = document.getElementById('englishHistoryList');
+        if (!listEl) return;
+
+        if (this.history.length === 0) {
+            listEl.innerHTML = `<div class="empty-state" style="padding:20px"><div class="empty-state-text">还没有学习记录</div></div>`;
+            return;
+        }
+
+        const recent = this.history.slice(-5).reverse();
+        listEl.innerHTML = recent.map(h => `
+                    <div class="english-history-item">
+                <span>${this.escapeHtml(h.title)}</span>
+                <span class="english-history-date">${Storage.formatDate(h.date)}</span>
+            </div>
+        `).join('');
+    },
+
+    bindEvents(content, index) {
+        const container = document.getElementById('mainContent');
+
+        // 朗读
+        const readBtn = document.getElementById('readAloudBtn');
+        if (readBtn) {
+            readBtn.addEventListener('click', () => {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(content.text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.9;
+                    speechSynthesis.speak(utterance);
+                } else {
+                    alert('您的浏览器不支持语音朗读功能');
+                }
+            });
+        }
+
+        // 标记完成
+            const btn = document.getElementById('markDoneBtn');
+            if (btn) {
+                btn.addEventListener('click', () => {
+                this.history.push({
+                    title: content.title,
+                    type: content.type,
+                    date: Storage.today()
+                });
+                Storage.set('englishHistory', this.history);
+                this.renderHistory();
+                btn.textContent = '已学习';
+                btn.style.background = 'var(--accent)';
+                btn.style.color = 'white';
+                btn.style.borderColor = 'var(--accent)';
+            });
+        }
+
+        // 下一篇
+        const nextBtn = document.getElementById('nextContentBtn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                const nextIndex = (index + 1) % this.contents.length;
+                const nextContent = this.contents[nextIndex];
+                document.querySelector('.english-type').textContent = nextContent.type;
+                document.querySelector('.english-title').textContent = nextContent.title;
+                document.querySelector('.english-source').textContent = '来源：' + nextContent.source;
+                document.getElementById('englishText').textContent = nextContent.text;
+                // 更新词汇
+                const vocabEl = document.querySelector('.english-vocab');
+                vocabEl.innerHTML = `
+                    <div class="english-vocab-title">📖 重点词汇</div>
+                    ${nextContent.vocab.map(v => `
+                        <div class="english-vocab-item">
+                            <span class="english-vocab-word">${v.word}</span>
+                            <span class="english-vocab-meaning"> ${v.meaning}</span>
+                        </div>
+                    `).join('')}
+                `;
+                // 重新绑定事件
+                this.bindEvents(nextContent, nextIndex);
+            });
+        }
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+};
+
+
+/**
+ * 减重任务模块
+ * 记录身体维度和每日运动
+ */
+const WeightLossModule = {
+    measurements: [],
+    exercises: [],
+
+    init() {
+        this.measurements = Storage.get('measurements', []);
+        this.exercises = Storage.get('exercises', []);
+        if (this.measurements.length === 0) {
+            this.loadDefaultMeasurements();
+        }
+        if (this.exercises.length === 0) {
+            this.loadDefaultExercises();
+        }
+        this.render();
+    },
+
+    loadDefaultMeasurements() {
+        const defaults = {
+            weight: 0,
+            bodyFat: 0,
+            waist: 0,
+            chest: 0,
+            hip: 0,
+            thigh: 0,
+            arm: 0
+        };
+        this.measurements.push({
+            date: Storage.today(),
+            ...defaults
+        });
+        Storage.set('measurements', this.measurements);
+    },
+
+    loadDefaultExercises() {
+        const defaults = [
+            { id: Date.now() + Math.random(), type: '🏃', name: '慢跑', duration: '30分钟', calories: 280, date: Storage.today() },
+            { id: Date.now() + Math.random() + 1, type: '🧘', name: '瑜伽', duration: '20分钟', calories: 120, date: Storage.today() }
+        ];
+        this.exercises = defaults;
+        Storage.set('exercises', this.exercises);
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+        const latest = this.measurements[this.measurements.length - 1] || {};
+        const todayExercises = this.exercises.filter(e => e.date === Storage.today());
+        const totalCal = todayExercises.reduce((sum, e) => sum + (e.calories || 0), 0);
+        const prev = this.measurements.length > 1 ? this.measurements[this.measurements.length - 2] : null;
+        const weightChange = prev && latest.weight && prev.weight ? (latest.weight - prev.weight).toFixed(1) : 0;
+
+        container.innerHTML = `
+            <div class="module-section active">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">减重任务</div>
+                        <div class="section-header-subtitle">身体围度记录 + 每日运动追踪</div>
+                    </div>
+                </div>
+
+                <!-- 体重摘要 -->
+                <div class="weight-summary">
+                    <div class="weight-summary-card">
+                        <div class="weight-summary-label">当前体重</div>
+                        <div class="weight-summary-value">${latest.weight || '--'}<span class="weight-summary-unit"> kg</span></div>
+                        ${weightChange != 0 ? `<div class="weight-summary-change ${weightChange < 0 ? 'change-down' : 'change-up'}">${weightChange < 0 ? '↓' : '↑'} ${Math.abs(weightChange)} kg</div>` : ''}
+                    </div>
+                    <div class="weight-summary-card">
+                        <div class="weight-summary-label">今日消耗</div>
+                        <div class="weight-summary-value">${totalCal}<span class="weight-summary-unit"> kcal</span></div>
+                        <div class="weight-summary-change">${todayExercises.length} 项运动</div>
+                    </div>
+                </div>
+
+                <!-- 体重趋势图 -->
+                <div class="weight-chart-container">
+                    <div class="card-title">
+                        <span class="card-title-icon">~</span>
+                        体重趋势
+                    </div>
+                    <canvas class="weight-chart" id="weightChart"></canvas>
+                </div>
+
+                <!-- 身体围度 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-title-icon">#</span>
+                        身体围度
+                        <button class="btn btn-outline btn-sm" id="updateMeasurementBtn" style="margin-left:auto">更新数据</button>
+                    </div>
+                    <div class="measurement-list">
+                        <div class="measurement-item">
+                            <span class="measurement-label">体重</span>
+                            <span class="measurement-value">${latest.weight || '--'} kg</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">体脂率</span>
+                            <span class="measurement-value">${latest.bodyFat || '--'}%</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">腰围</span>
+                            <span class="measurement-value">${latest.waist || '--'} cm</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">胸围</span>
+                            <span class="measurement-value">${latest.chest || '--'} cm</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">臀围</span>
+                            <span class="measurement-value">${latest.hip || '--'} cm</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">大腿</span>
+                            <span class="measurement-value">${latest.thigh || '--'} cm</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">手臂</span>
+                            <span class="measurement-value">${latest.arm || '--'} cm</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">记录日</span>
+                            <span class="measurement-value" style="font-size:12px">${Storage.formatDate(latest.date || Storage.today())}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 今日运动 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-title-icon">$</span>
+                        今日运动
+                        <button class="btn btn-primary btn-sm" id="addExerciseBtn" style="margin-left:auto">+ 添加</button>
+                    </div>
+                    <div class="exercise-list" id="exerciseList"></div>
+                </div>
+            </div>
+        `;
+
+        this.renderExercises();
+        this.renderChart();
+        this.bindEvents();
+    },
+
+    renderExercises() {
+        const listEl = document.getElementById('exerciseList');
+        const today = Storage.today();
+        const todayExercises = this.exercises.filter(e => e.date === today);
+
+        if (todayExercises.length === 0) {
+            listEl.innerHTML = `<div class="empty-state" style="padding:20px"><div class="empty-state-text">今天还没有运动记录</div></div>`;
+            return;
+        }
+
+        listEl.innerHTML = todayExercises.map(e => `
+            <div class="exercise-item">
+                <span class="exercise-icon">${e.type}</span>
+                <div class="exercise-info">
+                    <div class="exercise-name">${e.name}</div>
+                    <div class="exercise-detail">${e.duration}</div>
+                </div>
+                <span class="exercise-cal">${e.calories} kcal</span>
+                <button class="exercise-delete" data-id="${e.id}">✕</button>
+            </div>
+        `).join('');
+    },
+
+    renderChart() {
+        const canvas = document.getElementById('weightChart');
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.offsetWidth;
+        const h = 200;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.scale(dpr, dpr);
+
+        // 获取有体重的记录
+        const weightData = this.measurements.filter(m => m.weight > 0);
+
+        if (weightData.length === 0) {
+            ctx.fillStyle = '#BDC3C7';
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('暂无体重数据', w / 2, h / 2);
+            return;
+        }
+
+        // 最近10条
+        const data = weightData.slice(-10);
+        const weights = data.map(d => d.weight);
+        const maxW = Math.max(...weights) + 2;
+        const minW = Math.max(0, Math.min(...weights) - 2);
+        const range = maxW - minW || 1;
+
+        const padding = 30;
+        const chartW = w - padding * 2;
+        const chartH = h - padding * 2;
+
+        // 绘制背景网格
+        ctx.strokeStyle = '#E8ECEF';
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i <= 4; i++) {
+            const y = padding + (chartH / 4) * i;
+            ctx.beginPath();
+            ctx.moveTo(padding, y);
+            ctx.lineTo(w - padding, y);
+            ctx.stroke();
+        }
+
+        // 绘制折线
+        const points = data.map((d, i) => {
+            const x = padding + (chartW / Math.max(data.length - 1, 1)) * i;
+            const y = padding + chartH - ((d.weight - minW) / range) * chartH;
+            return { x, y, val: d.weight, date: d.date };
+        });
+
+        // 填充区域
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, padding + chartH);
+        points.forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.lineTo(points[points.length - 1].x, padding + chartH);
+        ctx.closePath();
+        const gradient = ctx.createLinearGradient(0, padding, 0, padding + chartH);
+        gradient.addColorStop(0, 'rgba(93, 173, 226, 0.3)');
+        gradient.addColorStop(1, 'rgba(93, 173, 226, 0)');
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        // 折线
+        ctx.strokeStyle = '#5DADE2';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        points.forEach((p, i) => {
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+
+        // 点
+        points.forEach(p => {
+            ctx.fillStyle = '#5DADE2';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // 标签
+        ctx.fillStyle = '#7F8C8D';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(maxW.toFixed(1) + 'kg', 4, padding + 4);
+        ctx.fillText(minW.toFixed(1) + 'kg', 4, padding + chartH);
+    },
+
+    bindEvents() {
+        const container = document.getElementById('mainContent');
+
+        // 更新围度
+        const updateBtn = document.getElementById('updateMeasurementBtn');
+        if (updateBtn) {
+            updateBtn.addEventListener('click', () => this.showMeasurementModal());
+        }
+
+        // 添加运动
+        const addExerciseBtn = document.getElementById('addExerciseBtn');
+        if (addExerciseBtn) {
+            addExerciseBtn.addEventListener('click', () => this.showExerciseModal());
+        }
+
+        // 删除运动
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('exercise-delete')) {
+                const id = e.target.dataset.id;
+                this.exercises = this.exercises.filter(ex => String(ex.id) !== String(id));
+                Storage.set('exercises', this.exercises);
+                this.render();
+            }
+        });
+    },
+
+    showMeasurementModal() {
+        const latest = this.measurements[this.measurements.length - 1] || {};
+        const modal = App.createModal('更新身体围度', `
+            <div class="form-group">
+                <label class="form-label">记录日期</label>
+                <input type="date" class="input-field" id="mDate" value="${Storage.today()}">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">体重</label>
+                    <input type="number" class="input-field" id="mWeight" placeholder="kg" step="0.1" value="${latest.weight || ''}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">体脂率</label>
+                    <input type="number" class="input-field" id="mBodyFat" placeholder="%" step="0.1" value="${latest.bodyFat || ''}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">腰围</label>
+                    <input type="number" class="input-field" id="mWaist" placeholder="cm" step="0.1" value="${latest.waist || ''}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">胸围</label>
+                    <input type="number" class="input-field" id="mChest" placeholder="cm" step="0.1" value="${latest.chest || ''}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">臀围</label>
+                    <input type="number" class="input-field" id="mHip" placeholder="cm" step="0.1" value="${latest.hip || ''}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">大腿围</label>
+                    <input type="number" class="input-field" id="mThigh" placeholder="cm" step="0.1" value="${latest.thigh || ''}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">手臂围</label>
+                <input type="number" class="input-field" id="mArm" placeholder="cm" step="0.1" value="${latest.arm || ''}">
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            this.measurements.push({
+                date: document.getElementById('mDate').value || Storage.today(),
+                weight: parseFloat(document.getElementById('mWeight').value) || 0,
+                bodyFat: parseFloat(document.getElementById('mBodyFat').value) || 0,
+                waist: parseFloat(document.getElementById('mWaist').value) || 0,
+                chest: parseFloat(document.getElementById('mChest').value) || 0,
+                hip: parseFloat(document.getElementById('mHip').value) || 0,
+                thigh: parseFloat(document.getElementById('mThigh').value) || 0,
+                arm: parseFloat(document.getElementById('mArm').value) || 0
+            });
+            Storage.set('measurements', this.measurements);
+            App.closeModal();
+            this.render();
+        });
+    },
+
+    showExerciseModal() {
+        const modal = App.createModal('添加运动记录', `
+            <div class="form-group">
+                <label class="form-label">运动类型</label>
+                <select class="input-field" id="exType">
+                    <option value="🏃">🏃 慢跑</option>
+                    <option value="🚶">🚶 快走</option>
+                    <option value="🧘">🧘 瑜伽</option>
+                    <option value="💪">💪 力量训练</option>
+                    <option value="🚴">🚴 骑行</option>
+                    <option value="🏊">🏊 游泳</option>
+                    <option value="💃">💃 舞蹈</option>
+                    <option value="🤸">🤸 拉伸</option>
+                    <option value="⛹️">⛹️ 球类</option>
+                    <option value="🏠">🏠 室内健身</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">运动名称</label>
+                <input type="text" class="input-field" id="exName" placeholder="如：晨跑、HIIT训练">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">时长（分钟）</label>
+                    <input type="number" class="input-field" id="exDuration" placeholder="30">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">消耗热量</label>
+                    <input type="number" class="input-field" id="exCalories" placeholder="kcal">
+                </div>
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            const type = document.getElementById('exType').value;
+            const name = document.getElementById('exName').value.trim();
+            if (!name) return;
+
+            this.exercises.push({
+                id: Date.now() + Math.random(),
+                type, name,
+                duration: (document.getElementById('exDuration').value || 0) + '分钟',
+                calories: parseInt(document.getElementById('exCalories').value) || 0,
+                date: Storage.today()
+            });
+            Storage.set('exercises', this.exercises);
+            App.closeModal();
+            this.render();
+        });
+    }
+};
+
+
+/**
+ * 舞蹈学习模块
+ */
+const DanceModule = {
+    dances: [],
+
+    init() {
+        this.dances = Storage.get('dances', []);
+        if (this.dances.length === 0) {
+            this.loadDefaultData();
+        }
+        this.render();
+    },
+
+    loadDefaultData() {
+        const defaults = [
+            {
+                id: Date.now() + Math.random(),
+                name: '基础律动训练',
+                level: 'easy',
+                progress: 60,
+                steps: 8,
+                completedSteps: 5,
+                videoUrl: '',
+                notes: '注意身体分离度，胸部isolations要多练',
+                date: Storage.today()
+            },
+            {
+                id: Date.now() + Math.random() + 1,
+                name: 'K-pop编舞 - Pink Venom',
+                level: 'hard',
+                progress: 25,
+                steps: 16,
+                completedSteps: 4,
+                videoUrl: '',
+                notes: '副歌部分手臂动作复杂，需要分段慢练',
+                date: Storage.today()
+            },
+            {
+                id: Date.now() + Math.random() + 2,
+                name: 'Urban基础 - Groove练习',
+                level: 'medium',
+                progress: 80,
+                steps: 10,
+                completedSteps: 8,
+                videoUrl: '',
+                notes: '找重心下沉的感觉，膝盖放松',
+                date: Storage.today()
+            }
+        ];
+        this.dances = defaults;
+        Storage.set('dances', this.dances);
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+        const levelLabels = { easy: '入门', medium: '进阶', hard: '挑战' };
+
+        container.innerHTML = `
+            <div class="module-section active">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">舞蹈学习</div>
+                        <div class="section-header-subtitle">舞蹈进度追踪与练习笔记</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="danceAddBtn">+ 新增</button>
+                </div>
+
+                <div class="tab-bar">
+                    <button class="tab-btn active" data-filter="all">全部</button>
+                    <button class="tab-btn" data-filter="easy">入门</button>
+                    <button class="tab-btn" data-filter="medium">进阶</button>
+                    <button class="tab-btn" data-filter="hard">挑战</button>
+                </div>
+
+                <div id="danceList"></div>
+            </div>
+        `;
+
+        this.renderList('all');
+        this.bindEvents();
+    },
+
+    renderList(filter = 'all') {
+        const listEl = document.getElementById('danceList');
+        let items = this.dances.sort((a, b) => b.id - a.id);
+
+        if (filter !== 'all') {
+            items = items.filter(d => d.level === filter);
+        }
+
+        const levelLabels = { easy: '入门', medium: '进阶', hard: '挑战' };
+
+        if (items.length === 0) {
+            listEl.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">💃</div>
+                    <div class="empty-state-text">还没有舞蹈学习记录</div>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = items.map(d => `
+            <div class="dance-card">
+                <div class="dance-header">
+                    <span class="dance-name">${this.escapeHtml(d.name)}</span>
+                    <span class="dance-level level-${d.level}">${levelLabels[d.level]}</span>
+                </div>
+                <div class="dance-progress-bar">
+                    <div class="dance-progress-fill" style="width:${d.progress}%"></div>
+                </div>
+                <div class="dance-meta">
+                    <span>进度 ${d.completedSteps}/${d.steps} 个动作</span>
+                    <span>${d.progress}%</span>
+                </div>
+                ${d.notes ? `<div style="font-size:12px;color:var(--text-secondary);margin-top:8px;padding:8px;background:var(--bg-page);border-radius:6px">笔记: ${this.escapeHtml(d.notes)}</div>` : ''}
+                <div class="dance-actions">
+                    <button class="btn btn-outline btn-sm" data-id="${d.id}" data-action="progress">更新进度</button>
+                    <button class="btn btn-outline btn-sm" data-id="${d.id}" data-action="edit">编辑</button>
+                    <button class="btn btn-outline btn-sm" data-id="${d.id}" data-action="delete" style="color:#E74C3C">删除</button>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    bindEvents() {
+        const container = document.getElementById('mainContent');
+
+        container.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.renderList(btn.dataset.filter);
+            });
+        });
+
+        container.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+
+            if (action === 'progress') this.updateProgress(id);
+            else if (action === 'edit') this.showEditModal(id);
+            else if (action === 'delete') this.deleteDance(id);
+        });
+
+        const addBtn = document.getElementById('danceAddBtn');
+        if (addBtn) {
+            addBtn.addEventListener('click', () => this.showAddModal());
+        }
+    },
+
+    updateProgress(id) {
+        const dance = this.dances.find(d => String(d.id) === String(id));
+        if (!dance) return;
+
+        const modal = App.createModal('更新舞蹈进度', `
+            <div class="form-group">
+                <label class="form-label">${this.escapeHtml(dance.name)}</label>
+                <div style="display:flex;align-items:center;gap:8px">
+                    <input type="range" id="progressRange" min="0" max="100" value="${dance.progress}" style="flex:1">
+                    <span id="progressValue" style="font-weight:700;color:var(--primary-dark);min-width:40px">${dance.progress}%</span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">已完成动作数</label>
+                    <input type="number" class="input-field" id="completedSteps" value="${dance.completedSteps}" min="0" max="${dance.steps}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">总动作数</label>
+                    <input type="number" class="input-field" id="totalSteps" value="${dance.steps}" min="1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">练习笔记</label>
+                <textarea class="input-field" id="danceNotes" placeholder="记录练习要点...">${dance.notes || ''}</textarea>
+            </div>
+        `);
+
+        const range = document.getElementById('progressRange');
+        const valueLabel = document.getElementById('progressValue');
+        range.addEventListener('input', () => {
+            valueLabel.textContent = range.value + '%';
+        });
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            dance.progress = parseInt(range.value);
+            dance.completedSteps = parseInt(document.getElementById('completedSteps').value) || 0;
+            dance.steps = parseInt(document.getElementById('totalSteps').value) || dance.steps;
+            dance.notes = document.getElementById('danceNotes').value.trim();
+            Storage.set('dances', this.dances);
+            App.closeModal();
+            const activeTab = document.querySelector('.tab-btn.active');
+            this.renderList(activeTab ? activeTab.dataset.filter : 'all');
+        });
+    },
+
+    showAddModal() {
+        const modal = App.createModal('新增舞蹈学习', `
+            <div class="form-group">
+                <label class="form-label">舞蹈名称</label>
+                <input type="text" class="input-field" id="danceName" placeholder="如：K-pop编舞、街舞基础">
+            </div>
+            <div class="form-group">
+                <label class="form-label">难度等级</label>
+                <select class="input-field" id="danceLevel">
+                    <option value="easy">入门</option>
+                    <option value="medium">进阶</option>
+                    <option value="hard">挑战</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">总动作/步骤数</label>
+                <input type="number" class="input-field" id="danceSteps" value="8" min="1">
+            </div>
+            <div class="form-group">
+                <label class="form-label">练习笔记</label>
+                <textarea class="input-field" id="danceNotes" placeholder="记录练习要点、难点..."></textarea>
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            const name = document.getElementById('danceName').value.trim();
+            if (!name) return;
+
+            this.dances.push({
+                id: Date.now() + Math.random(),
+                name,
+                level: document.getElementById('danceLevel').value,
+                progress: 0,
+                steps: parseInt(document.getElementById('danceSteps').value) || 8,
+                completedSteps: 0,
+                notes: document.getElementById('danceNotes').value.trim(),
+                date: Storage.today()
+            });
+            Storage.set('dances', this.dances);
+            App.closeModal();
+            const activeTab = document.querySelector('.tab-btn.active');
+            this.renderList(activeTab ? activeTab.dataset.filter : 'all');
+        });
+    },
+
+    showEditModal(id) {
+        const dance = this.dances.find(d => String(d.id) === String(id));
+        if (!dance) return;
+
+        const modal = App.createModal('编辑舞蹈信息', `
+            <div class="form-group">
+                <label class="form-label">舞蹈名称</label>
+                <input type="text" class="input-field" id="editDanceName" value="${this.escapeHtml(dance.name)}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">难度等级</label>
+                <select class="input-field" id="editDanceLevel">
+                    <option value="easy" ${dance.level === 'easy' ? 'selected' : ''}>入门</option>
+                    <option value="medium" ${dance.level === 'medium' ? 'selected' : ''}>进阶</option>
+                    <option value="hard" ${dance.level === 'hard' ? 'selected' : ''}>挑战</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">总动作/步骤数</label>
+                <input type="number" class="input-field" id="editDanceSteps" value="${dance.steps}" min="1">
+            </div>
+            <div class="form-group">
+                <label class="form-label">练习笔记</label>
+                <textarea class="input-field" id="editDanceNotes">${dance.notes || ''}</textarea>
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            dance.name = document.getElementById('editDanceName').value.trim();
+            dance.level = document.getElementById('editDanceLevel').value;
+            dance.steps = parseInt(document.getElementById('editDanceSteps').value) || dance.steps;
+            dance.notes = document.getElementById('editDanceNotes').value.trim();
+            Storage.set('dances', this.dances);
+            App.closeModal();
+            const activeTab = document.querySelector('.tab-btn.active');
+            this.renderList(activeTab ? activeTab.dataset.filter : 'all');
+        });
+    },
+
+    deleteDance(id) {
+        this.dances = this.dances.filter(d => String(d.id) !== String(id));
+        Storage.set('dances', this.dances);
+        const activeTab = document.querySelector('.tab-btn.active');
+        this.renderList(activeTab ? activeTab.dataset.filter : 'all');
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+};
+
+
+/**
+ * 生日提醒模块
+ */
+const BirthdayModule = {
+    birthdays: [],
+
+    init() {
+        this.birthdays = Storage.get('birthdays', []);
+        if (this.birthdays.length === 0) {
+            this.loadDefaultData();
+        }
+        this.render();
+    },
+
+    loadDefaultData() {
+        const defaults = [
+            { id: Date.now() + Math.random(), name: '妈妈', month: 3, day: 15, relation: '家人', gift: '围巾/花束' },
+            { id: Date.now() + Math.random() + 1, name: '爸爸', month: 8, day: 20, relation: '家人', gift: '待定' },
+            { id: Date.now() + Math.random() + 2, name: '闺蜜小A', month: 11, day: 5, relation: '朋友', gift: '口红/手账本' },
+            { id: Date.now() + Math.random() + 3, name: '室友小B', month: 5, day: 28, relation: '朋友', gift: '零食礼包' }
+        ];
+        this.birthdays = defaults;
+        Storage.set('birthdays', this.birthdays);
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+
+        // 计算倒计时并排序
+        const itemsWithCountdown = this.birthdays.map(b => {
+            const nextBd = Storage.nextBirthday(b.month, b.day);
+            const days = Storage.countdownTo(nextBd);
+            return { ...b, days, nextBd };
+        }).sort((a, b) => a.days - b.days);
+
+        const upcoming = itemsWithCountdown.filter(b => b.days <= 30);
+        const later = itemsWithCountdown.filter(b => b.days > 30);
+
+        container.innerHTML = `
+            <div class="module-section active">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">生日提醒</div>
+                        <div class="section-header-subtitle">家人朋友生日，提前准备礼物</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="birthdayAddBtn">+ 新增</button>
+                </div>
+
+                ${upcoming.length > 0 ? `
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="card-title-icon">!</span>
+                            即将到来（30天内）
+                        </div>
+                        <div id="upcomingList"></div>
+                    </div>
+                ` : ''}
+
+                ${later.length > 0 ? `
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="card-title-icon">@</span>
+                            今年后续
+                        </div>
+                        <div id="laterList"></div>
+                    </div>
+                ` : ''}
+
+                ${itemsWithCountdown.length === 0 ? `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">生日</div>
+                        <div class="empty-state-text">还没有生日提醒记录</div>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+
+        if (upcoming.length > 0) this.renderList(upcoming, 'upcomingList', true);
+        if (later.length > 0) this.renderList(later, 'laterList', false);
+
+        const addBtn = document.getElementById('birthdayAddBtn');
+        if (addBtn) {
+            addBtn.addEventListener('click', () => this.showAddModal());
+        }
+
+        // 删除
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('todo-delete')) {
+                const id = e.target.dataset.id;
+                this.deleteBirthday(id);
+            }
+        });
+    },
+
+    renderList(items, elId, isUrgent) {
+        const listEl = document.getElementById(elId);
+        if (!listEl) return;
+
+        listEl.innerHTML = items.map(b => `
+            <div class="birthday-card ${isUrgent && b.days <= 7 ? 'urgent' : ''}">
+                <div class="birthday-avatar" style="font-size:16px;font-weight:700;color:var(--primary-dark);background:var(--primary-bg-light);display:flex;align-items:center;justify-content:center;border-radius:50%;width:48px;height:48px">${this.escapeHtml(b.name.charAt(0))}</div>
+                <div class="birthday-info">
+                    <div class="birthday-name">${this.escapeHtml(b.name)}</div>
+                    <div class="birthday-date">${b.month}月${b.day}日 · ${b.relation}</div>
+                    ${b.gift ? `<div style="font-size:11px;color:var(--text-secondary);margin-top:2px">礼物: ${this.escapeHtml(b.gift)}</div>` : ''}
+                </div>
+                <div class="birthday-countdown">
+                    <div class="birthday-days">${b.days}</div>
+                    <div class="birthday-days-label">天后</div>
+                </div>
+                <button class="todo-delete" data-id="${b.id}" style="margin-left:8px">✕</button>
+            </div>
+        `).join('');
+    },
+
+    showAddModal() {
+        const modal = App.createModal('新增生日提醒', `
+            <div class="form-group">
+                <label class="form-label">姓名</label>
+                <input type="text" class="input-field" id="bdName" placeholder="如：妈妈、小明">
+            </div>
+            <div class="form-group">
+                <label class="form-label">关系</label>
+                <select class="input-field" id="bdRelation">
+                    <option value="家人">家人</option>
+                    <option value="朋友">朋友</option>
+                    <option value="同事">同事</option>
+                    <option value="同学">同学</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">月份</label>
+                    <input type="number" class="input-field" id="bdMonth" min="1" max="12" placeholder="1-12">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">日期</label>
+                    <input type="number" class="input-field" id="bdDay" min="1" max="31" placeholder="1-31">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">礼物建议（可选）</label>
+                <input type="text" class="input-field" id="bdGift" placeholder="如：围巾、花束、口红">
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            const name = document.getElementById('bdName').value.trim();
+            const month = parseInt(document.getElementById('bdMonth').value);
+            const day = parseInt(document.getElementById('bdDay').value);
+            if (!name || !month || !day) return;
+
+            this.birthdays.push({
+                id: Date.now() + Math.random(),
+                name,
+                month, day,
+                relation: document.getElementById('bdRelation').value,
+                gift: document.getElementById('bdGift').value.trim()
+            });
+            Storage.set('birthdays', this.birthdays);
+            App.closeModal();
+            this.render();
+        });
+    },
+
+    deleteBirthday(id) {
+        this.birthdays = this.birthdays.filter(b => String(b.id) !== String(id));
+        Storage.set('birthdays', this.birthdays);
+        this.render();
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+};
+
+
+/**
+ * 穿搭搭配模块
+ * 模拟小人 + 衣服照片上传 + 围度自定义
+ */
+const OutfitModule = {
+    clothes: {},
+    measurements: {},
+    savedLooks: [],
+
+    init() {
+        this.clothes = Storage.get('outfitClothes', {
+            top: [],
+            bottom: [],
+            shoes: [],
+            accessory: []
+        });
+        this.measurements = Storage.get('outfitMeasurements', {
+            height: 165,
+            shoulder: 38,
+            bust: 86,
+            waist: 68,
+            hip: 90,
+            thigh: 52
+        });
+        this.savedLooks = Storage.get('outfitLooks', []);
+        this.render();
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+        const m = this.measurements;
+
+        container.innerHTML = `
+            <div class="module-section active">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">穿搭搭配</div>
+                        <div class="section-header-subtitle">虚拟试衣 + 围度管理 + 造型保存</div>
+                    </div>
+                </div>
+
+                <!-- 模拟小人 -->
+                <div class="outfit-section">
+                    <div class="outfit-model-container">
+                        <div class="outfit-model" id="outfitModel">
+                            ${this.renderModelSVG()}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 身体围度设置 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-title-icon">#</span>
+                        身体围度（可自定义）
+                        <button class="btn btn-outline btn-sm" id="saveMeasureBtn" style="margin-left:auto">保存</button>
+                    </div>
+                    <div class="outfit-measurements">
+                        <div class="outfit-measurement-item">
+                            <span class="outfit-measurement-label">身高</span>
+                            <input type="number" class="outfit-measurement-input" id="mHeight" value="${m.height}" data-key="height">
+                        </div>
+                        <div class="outfit-measurement-item">
+                            <span class="outfit-measurement-label">肩宽</span>
+                            <input type="number" class="outfit-measurement-input" id="mShoulder" value="${m.shoulder}" data-key="shoulder">
+                        </div>
+                        <div class="outfit-measurement-item">
+                            <span class="outfit-measurement-label">胸围</span>
+                            <input type="number" class="outfit-measurement-input" id="mBust" value="${m.bust}" data-key="bust">
+                        </div>
+                        <div class="outfit-measurement-item">
+                            <span class="outfit-measurement-label">腰围</span>
+                            <input type="number" class="outfit-measurement-input" id="mWaist" value="${m.waist}" data-key="waist">
+                        </div>
+                        <div class="outfit-measurement-item">
+                            <span class="outfit-measurement-label">臀围</span>
+                            <input type="number" class="outfit-measurement-input" id="mHip" value="${m.hip}" data-key="hip">
+                        </div>
+                        <div class="outfit-measurement-item">
+                            <span class="outfit-measurement-label">大腿</span>
+                            <input type="number" class="outfit-measurement-input" id="mThigh" value="${m.thigh}" data-key="thigh">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 衣物上传区 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-title-icon">+</span>
+                        我的衣橱
+                    </div>
+
+                    <div style="margin-bottom:16px">
+                        <div class="outfit-section-title">上衣</div>
+                        <div class="outfit-upload-grid" id="topGrid"></div>
+                    </div>
+
+                    <div style="margin-bottom:16px">
+                        <div class="outfit-section-title">下装</div>
+                        <div class="outfit-upload-grid" id="bottomGrid"></div>
+                    </div>
+
+                    <div style="margin-bottom:16px">
+                        <div class="outfit-section-title">鞋子</div>
+                        <div class="outfit-upload-grid" id="shoesGrid"></div>
+                    </div>
+
+                    <div>
+                        <div class="outfit-section-title">配饰</div>
+                        <div class="outfit-upload-grid" id="accessoryGrid"></div>
+                    </div>
+                </div>
+
+                <!-- 保存的造型 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-title-icon">*</span>
+                        保存的造型
+                        <button class="btn btn-primary btn-sm" id="saveLookBtn" style="margin-left:auto">保存当前搭配</button>
+                    </div>
+                    <div class="outfit-saved-looks" id="savedLooks"></div>
+                </div>
+            </div>
+        `;
+
+        this.renderClothesGrid();
+        this.renderSavedLooks();
+        this.bindEvents();
+    },
+
+    renderModelSVG() {
+        const m = this.measurements;
+        // 基于围度计算小人比例（简化版）
+        const shoulderW = Math.max(30, Math.min(60, m.shoulder * 1.2));
+        const bustW = Math.max(25, Math.min(50, m.bust * 0.5));
+        const waistW = Math.max(20, Math.min(45, m.waist * 0.5));
+        const hipW = Math.max(25, Math.min(55, m.hip * 0.55));
+        const thighW = Math.max(15, Math.min(35, m.thigh * 0.45));
+
+        return `
+            <svg viewBox="0 0 140 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+                <!-- 头 -->
+                <circle cx="70" cy="30" r="22" fill="#FDEBD0" stroke="#5DADE2" stroke-width="1.5"/>
+                <!-- 头发 -->
+                <path d="M 48 25 Q 70 5, 92 25 Q 92 15, 70 10 Q 48 15, 48 25 Z" fill="#5DADE2" opacity="0.7"/>
+                <!-- 脖子 -->
+                <rect x="65" y="50" width="10" height="12" fill="#FDEBD0"/>
+                <!-- 身体（基于肩宽、胸围、腰围） -->
+                <path d="M ${70 - shoulderW/2} 62 
+                         L ${70 + shoulderW/2} 62
+                         L ${70 + bustW/2} 90
+                         L ${70 + waistW/2} 130
+                         L ${70 - waistW/2} 130
+                         L ${70 - bustW/2} 90 Z" 
+                      fill="#85C1E9" stroke="#5DADE2" stroke-width="1.5"/>
+                <!-- 胸围标注线 -->
+                <line x1="${70 - bustW/2 - 5}" y1="90" x2="${70 + bustW/2 + 5}" y2="90" 
+                      stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+                <!-- 腰围标注线 -->
+                <line x1="${70 - waistW/2 - 5}" y1="130" x2="${70 + waistW/2 + 5}" y2="130" 
+                      stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+                <!-- 臀部 -->
+                <path d="M ${70 - waistW/2} 130
+                         L ${70 - hipW/2} 160
+                         L ${70 + hipW/2} 160
+                         L ${70 + waistW/2} 130 Z"
+                      fill="#85C1E9" stroke="#5DADE2" stroke-width="1.5"/>
+                <!-- 左腿 -->
+                <path d="M ${70 - hipW/4} 160
+                         L ${70 - hipW/4 - 5} 280
+                         L ${70 - hipW/4 + 2} 280
+                         L ${70 - hipW/4 + 7} 160 Z"
+                      fill="#FDEBD0" stroke="#5DADE2" stroke-width="1"/>
+                <!-- 右腿 -->
+                <path d="M ${70 + hipW/4} 160
+                         L ${70 + hipW/4 + 5} 280
+                         L ${70 + hipW/4 - 2} 280
+                         L ${70 + hipW/4 - 7} 160 Z"
+                      fill="#FDEBD0" stroke="#5DADE2" stroke-width="1"/>
+                <!-- 左臂 -->
+                <path d="M ${70 - shoulderW/2} 65
+                         L ${70 - shoulderW/2 - 8} 140
+                         L ${70 - shoulderW/2 - 3} 140
+                         L ${70 - shoulderW/2 + 2} 65 Z"
+                      fill="#FDEBD0" stroke="#5DADE2" stroke-width="1"/>
+                <!-- 右臂 -->
+                <path d="M ${70 + shoulderW/2} 65
+                         L ${70 + shoulderW/2 + 8} 140
+                         L ${70 + shoulderW/2 + 3} 140
+                         L ${70 + shoulderW/2 - 2} 65 Z"
+                      fill="#FDEBD0" stroke="#5DADE2" stroke-width="1"/>
+                <!-- 围度数值标注 -->
+                <text x="100" y="93" font-size="8" fill="#7F8C8D">胸 ${m.bust}</text>
+                <text x="100" y="133" font-size="8" fill="#7F8C8D">腰 ${m.waist}</text>
+                <text x="100" y="163" font-size="8" fill="#7F8C8D">臀 ${m.hip}</text>
+                <text x="100" y="73" font-size="8" fill="#7F8C8D">肩 ${m.shoulder}</text>
+            </svg>
+        `;
+    },
+
+    renderClothesGrid() {
+        const categories = [
+            { key: 'top', label: '上衣', grid: 'topGrid' },
+            { key: 'bottom', label: '下装', grid: 'bottomGrid' },
+            { key: 'shoes', label: '鞋子', grid: 'shoesGrid' },
+            { key: 'accessory', label: '配饰', grid: 'accessoryGrid' }
+        ];
+
+        categories.forEach(cat => {
+            const grid = document.getElementById(cat.grid);
+            if (!grid) return;
+
+            const items = this.clothes[cat.key] || [];
+            let html = items.map((item, idx) => `
+                <div class="outfit-upload-item" style="border-style:solid">
+                    <img src="${item.image}" alt="${item.name}">
+                    <button class="outfit-delete" data-cat="${cat.key}" data-idx="${idx}">✕</button>
+                </div>
+            `).join('');
+
+            html += `
+                <div class="outfit-upload-item upload-trigger" data-cat="${cat.key}">
+                    <span class="outfit-upload-placeholder">+</span>
+                    <span class="outfit-upload-label">添加${cat.label}</span>
+                </div>
+            `;
+
+            grid.innerHTML = html;
+        });
+    },
+
+    renderSavedLooks() {
+        const container = document.getElementById('savedLooks');
+        if (!container) return;
+
+        if (this.savedLooks.length === 0) {
+            container.innerHTML = `<div class="empty-state" style="grid-column:span 2;padding:20px"><div class="empty-state-text">还没有保存的造型</div></div>`;
+            return;
+        }
+
+        container.innerHTML = this.savedLooks.slice(-4).reverse().map(look => {
+            const images = [];
+            if (look.top) images.push(look.top);
+            if (look.bottom) images.push(look.bottom);
+            if (look.shoes) images.push(look.shoes);
+            if (look.accessory) images.push(look.accessory);
+
+            return `
+                <div class="outfit-look-card">
+                    <div class="outfit-look-images">
+                        ${images.length > 0 ? images.map(img => `<img src="${img}" alt="">`).join('') : '<div style="width:100%;height:100%;background:var(--bg-page);display:flex;align-items:center;justify-content:center;font-size:24px">👗</div>'}
+                    </div>
+                    <div class="outfit-look-info">
+                        <div class="outfit-look-name">${this.escapeHtml(look.name)}</div>
+                        <div class="outfit-look-date">${Storage.formatDate(look.date)}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    },
+
+    bindEvents() {
+        const container = document.getElementById('mainContent');
+
+        // 上传触发
+        container.querySelectorAll('.upload-trigger').forEach(el => {
+            el.addEventListener('click', () => {
+                const cat = el.dataset.cat;
+                this.showUploadInput(cat);
+            });
+        });
+
+        // 删除衣物
+        container.addEventListener('click', (e) => {
+            if (e.target.classList.contains('outfit-delete')) {
+                const cat = e.target.dataset.cat;
+                const idx = parseInt(e.target.dataset.idx);
+                this.clothes[cat].splice(idx, 1);
+                Storage.set('outfitClothes', this.clothes);
+                this.renderClothesGrid();
+            }
+        });
+
+        // 保存围度
+        const saveMeasureBtn = document.getElementById('saveMeasureBtn');
+        if (saveMeasureBtn) {
+            saveMeasureBtn.addEventListener('click', () => {
+                container.querySelectorAll('.outfit-measurement-input').forEach(input => {
+                    const key = input.dataset.key;
+                    this.measurements[key] = parseFloat(input.value) || this.measurements[key];
+                });
+                Storage.set('outfitMeasurements', this.measurements);
+                // 更新小人
+                document.getElementById('outfitModel').innerHTML = this.renderModelSVG();
+                App.showToast('围度已保存');
+            });
+        }
+
+        // 保存造型
+        const saveLookBtn = document.getElementById('saveLookBtn');
+        if (saveLookBtn) {
+            saveLookBtn.addEventListener('click', () => this.showSaveLookModal());
+        }
+    },
+
+    showUploadInput(category) {
+        // 创建隐藏的文件输入
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'image/*';
+        fileInput.style.display = 'none';
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                if (!this.clothes[category]) this.clothes[category] = [];
+                this.clothes[category].push({
+                    name: file.name,
+                    image: event.target.result
+                });
+                Storage.set('outfitClothes', this.clothes);
+                this.renderClothesGrid();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.body.appendChild(fileInput);
+        fileInput.click();
+        document.body.removeChild(fileInput);
+    },
+
+    showSaveLookModal() {
+        const topItems = this.clothes.top || [];
+        const bottomItems = this.clothes.bottom || [];
+        const shoesItems = this.clothes.shoes || [];
+        const accItems = this.clothes.accessory || [];
+
+        const modal = App.createModal('保存穿搭造型', `
+            <div class="form-group">
+                <label class="form-label">造型名称</label>
+                <input type="text" class="input-field" id="lookName" placeholder="如：周末休闲风">
+            </div>
+            <div class="form-group">
+                <label class="form-label">选择上衣</label>
+                <select class="input-field" id="lookTop">
+                    <option value="">不选</option>
+                    ${topItems.map((item, idx) => `<option value="${item.image}">${item.name || '上衣' + (idx+1)}</option>`).join('')}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">选择下装</label>
+                <select class="input-field" id="lookBottom">
+                    <option value="">不选</option>
+                    ${bottomItems.map((item, idx) => `<option value="${item.image}">${item.name || '下装' + (idx+1)}</option>`).join('')}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">选择鞋子</label>
+                <select class="input-field" id="lookShoes">
+                    <option value="">不选</option>
+                    ${shoesItems.map((item, idx) => `<option value="${item.image}">${item.name || '鞋子' + (idx+1)}</option>`).join('')}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">选择配饰</label>
+                <select class="input-field" id="lookAccessory">
+                    <option value="">不选</option>
+                    ${accItems.map((item, idx) => `<option value="${item.image}">${item.name || '配饰' + (idx+1)}</option>`).join('')}
+                </select>
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            const name = document.getElementById('lookName').value.trim() || '未命名造型';
+            this.savedLooks.push({
+                id: Date.now() + Math.random(),
+                name,
+                date: Storage.today(),
+                top: document.getElementById('lookTop').value,
+                bottom: document.getElementById('lookBottom').value,
+                shoes: document.getElementById('lookShoes').value,
+                accessory: document.getElementById('lookAccessory').value
+            });
+            Storage.set('outfitLooks', this.savedLooks);
+            App.closeModal();
+            this.renderSavedLooks();
+        });
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+};
+
+
+/**
+ * 主应用控制器
+ */
+const App = {
+    currentModule: 'todo',
+    modules: {
+        todo: TodoModule,
+        inspiration: InspirationModule,
+        trending: TrendingModule,
+        english: EnglishModule,
+        weightloss: WeightLossModule,
+        dance: DanceModule,
+        birthday: BirthdayModule,
+        outfit: OutfitModule
+    },
+
+    init() {
+        this.updateHeader();
+        this.bindNavEvents();
+        // 默认收起侧边栏，直接显示待办内容
+        document.getElementById('sidebar').classList.add('closed');
+        this.switchModule('todo');
+    },
+
+    updateHeader() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const week = Storage.getWeek(now);
+        const hour = now.getHours();
+
+        document.getElementById('currentDate').textContent = `${y}.${m}.${d}`;
+        document.getElementById('currentWeek').textContent = week;
+
+        let greeting = '';
+        if (hour < 6) greeting = '夜深了，注意休息';
+        else if (hour < 9) greeting = '早安，新的一天开始了';
+        else if (hour < 12) greeting = '上午好，保持专注';
+        else if (hour < 14) greeting = '中午好，记得午休';
+        else if (hour < 18) greeting = '下午好，继续加油';
+        else if (hour < 22) greeting = '晚上好，放松一下';
+        else greeting = '晚安时间';
+
+        document.getElementById('greeting').textContent = greeting;
+    },
+
+    bindNavEvents() {
+        // 侧边栏导航 - 点击后切换模块并自动收起侧边栏
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const module = item.dataset.module;
+                this.switchModule(module);
+                this.closeSidebar();
+            });
+        });
+
+        // 菜单按钮 - 打开/收起侧边栏
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const overlay = document.getElementById('modalOverlay');
+
+        menuToggle.addEventListener('click', () => this.toggleSidebar());
+        if (sidebarClose) {
+            sidebarClose.addEventListener('click', () => this.closeSidebar());
+        }
+
+        // 点击遮罩关闭侧边栏（仅在没有 modal 时）
+        const sidebarEl = document.getElementById('sidebar');
+        overlay.addEventListener('click', (e) => {
+            const modal = overlay.querySelector('.modal');
+            if (e.target === overlay && !modal && !sidebarEl.classList.contains('closed')) {
+                this.closeSidebar();
+            }
+        });
+    },
+
+    switchModule(moduleName) {
+        this.currentModule = moduleName;
+
+        // 更新侧边栏激活状态
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.module === moduleName);
+        });
+
+        // 清除主内容
+        const main = document.getElementById('mainContent');
+        main.innerHTML = '';
+
+        // 初始化对应模块
+        const module = this.modules[moduleName];
+        if (module && typeof module.init === 'function') {
+            module.init();
+        }
+
+        // 滚动到顶部
+        main.scrollTop = 0;
+    },
+
+    toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menuToggle');
+        const overlay = document.getElementById('modalOverlay');
+
+        sidebar.classList.toggle('closed');
+        menuToggle.classList.toggle('active');
+
+        // 如果侧边栏打开（没有 closed 类），显示遮罩
+        if (!sidebar.classList.contains('closed')) {
+            overlay.classList.add('active');
+        } else {
+            const modal = overlay.querySelector('.modal');
+            if (!modal) overlay.classList.remove('active');
+        }
+    },
+
+    closeSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menuToggle');
+        const overlay = document.getElementById('modalOverlay');
+
+        sidebar.classList.add('closed');
+        menuToggle.classList.remove('active');
+        const modal = overlay.querySelector('.modal');
+        if (!modal) overlay.classList.remove('active');
+    },
+
+    // 创建模态弹窗
+    createModal(title, bodyHTML) {
+        const overlay = document.getElementById('modalOverlay');
+        overlay.classList.add('active');
+        overlay.style.zIndex = '500';
+
+        // 移除旧modal
+        const oldModal = overlay.querySelector('.modal');
+        if (oldModal) oldModal.remove();
+
+        // 创建新modal
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-header">
+                <span class="modal-title">${title}</span>
+                <button class="modal-close">✕</button>
+            </div>
+            <div class="modal-body">${bodyHTML}</div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="modalCancelBtn">取消</button>
+                <button class="btn btn-primary">确认</button>
+            </div>
+        `;
+        overlay.appendChild(modal);
+
+        // 绑定关闭事件
+        modal.querySelector('.modal-close').addEventListener('click', () => this.closeModal());
+        modal.querySelector('#modalCancelBtn').addEventListener('click', () => this.closeModal());
+
+        return modal;
+    },
+
+    closeModal() {
+        const overlay = document.getElementById('modalOverlay');
+        const modal = overlay.querySelector('.modal');
+        if (modal) modal.remove();
+        overlay.classList.remove('active');
+        overlay.style.zIndex = '500';
+    },
+
+    // Toast 提示
+    showToast(message) {
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 9999;
+            animation: fadeIn 0.2s;
+        `;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s';
+            setTimeout(() => toast.remove(), 300);
+        }, 2000);
+    }
+};
+
+// 启动应用
+document.addEventListener('DOMContentLoaded', () => App.init());
+
+    </script>
+</body>
+</html>
