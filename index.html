@@ -8,10 +8,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="工作台">
     <meta name="theme-color" content="#5DADE2">
-    <title>我的工作台</title>
+    <title>小新工作台</title>
     <!-- APP 图标 -->
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235DADE2'/%3E%3Ctext x='90' y='115' font-size='70' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E台%3C/text%3E%3C/svg%3E">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235DADE2'/%3E%3Ctext x='90' y='115' font-size='70' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E台%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235DADE2'/%3E%3Ccircle cx='90' cy='80' r='28' fill='%23FFE4C4'/%3E%3Cpath d='M62 75 Q68 60 75 70 M105 70 Q112 60 118 75' stroke='%2333' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='80' cy='78' r='3' fill='%2333'/%3E%3Ccircle cx='100' cy='78' r='3' fill='%2333'/%3Cpath d='M82 88 Q90 94 98 88' stroke='%2333' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Crect x='55' y='95' width='70' height='45' rx='8' fill='%23FF8C69'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235DADE2'/%3E%3Ccircle cx='90' cy='80' r='28' fill='%23FFE4C4'/%3E%3Cpath d='M62 75 Q68 60 75 70 M105 70 Q112 60 118 75' stroke='%2333' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='80' cy='78' r='3' fill='%2333'/%3E%3Ccircle cx='100' cy='78' r='3' fill='%2333'/%3E%3Cpath d='M82 88 Q90 94 98 88' stroke='%2333' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Crect x='55' y='95' width='70' height='45' rx='8' fill='%23FF8C69'/%3E%3C/svg%3E">
     <style>
 /* ===== 全局变量 ===== */
 :root {
@@ -22,6 +22,13 @@
     --primary-bg-light: #EBF5FB;
     --accent: #48C9B0;
     --accent-light: #76D7C4;
+    /* 蜡笔小新主题色 */
+    --shin-red: #FF6B6B;
+    --shin-yellow: #FFE66D;
+    --shin-pink: #FFB6C1;
+    --shin-skin: #FFE4C4;
+    --shin-brown: #DEB887;
+    --shin-orange: #FF8C69;
     --text-main: #2C3E50;
     --text-secondary: #7F8C8D;
     --text-light: #BDC3C7;
@@ -87,8 +94,26 @@ body {
     justify-content: flex-end;
     position: relative;
     z-index: 10;
+    overflow: hidden;
 }
 
+/* 蜡笔小新吉祥物装饰 */
+.header-mascot {
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    width: 56px;
+    height: 56px;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.header-mascot svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* 底部装饰条纹 */
 .app-header::after {
     content: '';
     position: absolute;
@@ -98,6 +123,23 @@ body {
     height: 20px;
     background: var(--bg-page);
     border-radius: 24px 24px 0 0;
+}
+
+/* 蜡笔小新底部彩色条纹 */
+.app-header::before {
+    content: '';
+    position: absolute;
+    bottom: 16px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, 
+        var(--shin-red) 0%, var(--shin-red) 20%,
+        var(--shin-yellow) 20%, var(--shin-yellow) 40%,
+        var(--shin-pink) 40%, var(--shin-pink) 60%,
+        var(--accent) 60%, var(--accent) 80%,
+        var(--shin-orange) 80%, var(--shin-orange) 100%);
+    opacity: 0.6;
 }
 
 .header-date {
@@ -1495,17 +1537,183 @@ select.input-field {
     }
 }
 
+/* ===== Account Module 记账模块 ===== */
+.account-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.account-summary-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+.account-summary-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.account-summary-value {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.account-summary-value.expense { color: #E74C3C; }
+.account-summary-value.income { color: #27AE60; }
+
+.account-book-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    border-left: 4px solid var(--primary);
+}
+
+.account-book-card[data-color="travel"] { border-left-color: var(--shin-orange); }
+.account-book-card[data-color="life"] { border-left-color: var(--primary); }
+.account-book-card[data-color="beauty"] { border-left-color: var(--shin-pink); }
+.account-book-card[data-color="food"] { border-left-color: var(--shin-yellow); }
+.account-book-card[data-color="shopping"] { border-left-color: var(--accent); }
+.account-book-card[data-color="other"] { border-left-color: var(--shin-brown); }
+
+.account-book-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.account-book-name {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.account-book-budget {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.account-book-amount {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+}
+
+.account-book-progress {
+    width: 100%;
+    height: 6px;
+    background: var(--primary-bg);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.account-book-progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.account-book-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.account-record-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-page);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+}
+
+.account-record-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.account-record-info {
+    flex: 1;
+}
+
+.account-record-note {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.account-record-date {
+    font-size: 11px;
+    color: var(--text-light);
+}
+
+.account-record-amount {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.account-record-amount.expense { color: #E74C3C; }
+.account-record-amount.income { color: #27AE60; }
+
+.account-delete {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* 蜡笔小新底部装饰 */
+.shin-footer {
+    text-align: center;
+    padding: 16px;
+    color: var(--text-light);
+    font-size: 11px;
+}
+
+.shin-footer-deco {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 8px;
+}
+
+/* 美妆赛道标签 */
+.tag-beauty { background: #FADBD8; color: #E74C3C; }
+.tag-diet { background: #D4EFDF; color: #27AE60; }
+
 </style>
 </head>
 <body>
     <div id="app">
         <!-- 顶部状态栏 -->
         <header class="app-header">
+            <!-- 蜡笔小新装饰 -->
+            <div class="header-mascot" id="headerMascot"></div>
             <div class="header-date">
                 <span class="date-day" id="currentDate"></span>
                 <span class="date-week" id="currentWeek"></span>
             </div>
-            <h1 class="header-title">我的工作台</h1>
+            <h1 class="header-title">小新工作台</h1>
             <div class="header-greeting" id="greeting"></div>
         </header>
 
@@ -1553,6 +1761,10 @@ select.input-field {
                     <span class="sidebar-icon">8</span>
                     <span class="sidebar-label">穿搭搭配</span>
                 </li>
+                <li class="sidebar-item" data-module="account">
+                    <span class="sidebar-icon">9</span>
+                    <span class="sidebar-label">日常记账</span>
+                </li>
             </ul>
             <div class="sidebar-footer">
                 <div class="sidebar-progress">
@@ -1573,14 +1785,6 @@ select.input-field {
         </button>
 
         <style>
-            .bn-icon {
-                font-size: 13px;
-                font-weight: 700;
-                color: var(--text-secondary);
-            }
-            .bottom-nav-item.active .bn-icon {
-                color: var(--primary-dark);
-            }
             .sidebar-icon {
                 display: inline-flex;
                 align-items: center;
@@ -1603,7 +1807,9 @@ select.input-field {
     <!-- 模态弹窗 -->
     <div class="modal-overlay" id="modalOverlay"></div>
 
-    <script>
+                                            <script>
+
+
 /**
  * Storage - localStorage 持久化存储层
  * 统一管理所有模块的数据读写
@@ -2244,7 +2450,68 @@ const TrendingModule = {
                     '钩子设计：开头用"考研必考5分大题"制造紧迫感'
                 ],
                 adapt: '【社工考研账号】直接参考此结构做"小组工作四大模式"拆解：社会目标模式/互惠模式/治疗模式/发展性模式。用同样的"3分钟+必考"钩子，PPT动画用蓝色系保持视觉统一。评论区附记忆口诀。',
-                review: '上次发的知识类视频完播率只有35%。分析：①前10秒信息密度太低，观众流失；②PPT文字太多，手机端看不清。优化：开头10秒直接给"这题年年考"的钩子，PPT每页不超过20字，字号加大，口播节奏加快。'
+                review: '上次发的知识类视频完播率只有35%。分析：①前10秒信息密度太低，观众流失；②PPT文字太多，手机端看不清。优化：开头10秒直接给"这题年年考"的钩子，PPT每页不超过20字，字号加大，口播节奏加快。',
+                category: 'study'
+            },
+            {
+                id: Date.now() + Math.random() + 3,
+                title: '平价粉底液测评｜100元以内挑出王牌',
+                account: '小美护肤日记',
+                platform: '小红书',
+                likes: '15.6w',
+                comments: '4.8k',
+                collects: '22.1w',
+                thumb: '视频',
+                date: Storage.today(),
+                analysis: [
+                    '标题钩子：平价+具体价格+悬念（王牌是谁）',
+                    '封面设计：多支粉底液排列+打勾/打叉视觉对比',
+                    '测评维度：遮瑕力/持久度/色号/妆感，4维评分卡',
+                    '节奏：每款15秒快闪，最后统一对比总结'
+                ],
+                adapt: '【美妆赛道改编】做"学生党100元以内护肤好物"系列，每期测3款产品用同样的4维评分卡格式。开头用"这3款谁最值得买"制造悬念，结尾附购买链接引导收藏。色号选择贴近大学生肤色。',
+                review: '上次发的护肤分享收藏率低。原因：①没有明确价格区间，用户觉得不实用；②缺少前后对比图。优化：标题加上具体价格，封面放素颜→上妆对比图，测评时加手臂试色环节。',
+                category: 'beauty'
+            },
+            {
+                id: Date.now() + Math.random() + 4,
+                title: '21天瘦腿挑战｜亲测有效！腿围-3cm',
+                account: '健身小姐姐',
+                platform: '小红书',
+                likes: '18.2w',
+                comments: '5.3k',
+                collects: '28.7w',
+                thumb: '视频',
+                date: Storage.today(),
+                analysis: [
+                    '标题公式：天数+动作+效果数据（-3cm）=可量化承诺',
+                    '封面：腿围对比图+数字标注，视觉冲击强',
+                    '内容：每天3个动作，每个动作30秒，跟练无门槛',
+                    '钩子：开头"我原来腿围55cm，现在52cm"真实数据背书'
+                ],
+                adapt: '【减肥赛道改编】做"社工考研人久坐瘦腿21天"系列，结合考研党久坐痛点。每天3个动作在书桌旁就能做，不需要器械。开头用"考研坐一天腿肿了？跟我练"直击痛点，结尾引导打卡"评论区打卡你的变化"。',
+                review: '上次发的运动视频播放量一般。分析：①动作展示太快，跟不上；②没有强调效果数据。优化：每个动作放慢展示3次，标题加具体效果数据（如-3cm），封面用真实对比图。',
+                category: 'diet'
+            },
+            {
+                id: Date.now() + Math.random() + 5,
+                title: '我的早C晚A护肤流程｜3个月毛孔细腻了',
+                account: '成分党小C',
+                platform: '小红书',
+                likes: '10.4w',
+                comments: '2.1k',
+                collects: '18.9w',
+                thumb: '视频',
+                date: Storage.today(),
+                analysis: [
+                    '标题钩子：早C晚A+时间（3个月）+效果（毛孔细腻）',
+                    '封面：护肤步骤排列+产品实拍，清晰直观',
+                    '内容结构：早间流程→晚间流程→成分讲解→注意事项',
+                    '互动引导：评论区附产品清单链接，引导收藏'
+                ],
+                adapt: '【美妆赛道改编】做"考研党极简护肤5分钟流程"，针对熬夜备考的皮肤问题。精简到早间3步+晚间3步，每步配产品推荐。开头"考研熬夜烂脸？5分钟拯救"，结尾附学生党平价替代品清单。',
+                review: '上次护肤分享互动低。原因：①产品太多太贵，学生党用不起；②没有讲成分。优化：每类产品只推1平价+1进阶，标注核心成分，用"VC""烟酰胺"等关键词提升搜索曝光。',
+                category: 'beauty'
             }
         ];
         this.trendingData = defaults;
@@ -2264,10 +2531,12 @@ const TrendingModule = {
                 </div>
 
                 <div class="tab-bar">
-                    <button class="tab-btn active" data-tab="all">全部拆解</button>
-                    <button class="tab-btn" data-tab="vlog">Vlog适配</button>
-                    <button class="tab-btn" data-tab="plog">Plog适配</button>
+                    <button class="tab-btn active" data-tab="all">全部</button>
+                    <button class="tab-btn" data-tab="vlog">Vlog</button>
+                    <button class="tab-btn" data-tab="plog">Plog</button>
                     <button class="tab-btn" data-tab="study">社工考研</button>
+                    <button class="tab-btn" data-tab="beauty">美妆</button>
+                    <button class="tab-btn" data-tab="diet">减肥</button>
                 </div>
 
                 <div id="trendingList"></div>
@@ -2284,8 +2553,12 @@ const TrendingModule = {
 
         if (filter !== 'all') {
             items = items.filter(i => {
-                if (!i.adapt) return false;
-                return i.adapt.includes(filter) || i.adapt.includes(filter);
+                if (!i.category) {
+                    // 兼容旧数据：根据 adapt 内容判断
+                    if (!i.adapt) return false;
+                    return i.adapt.toLowerCase().includes(filter) || i.adapt.includes(filter);
+                }
+                return i.category === filter;
             });
         }
 
@@ -2379,6 +2652,16 @@ const TrendingModule = {
     showAddModal() {
         const modal = App.createModal('新增爆款拆解', `
             <div class="form-group">
+                <label class="form-label">赛道分类</label>
+                <select class="input-field" id="trCategory">
+                    <option value="vlog">Vlog</option>
+                    <option value="plog">Plog</option>
+                    <option value="study">社工考研</option>
+                    <option value="beauty">美妆</option>
+                    <option value="diet">减肥</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label class="form-label">视频标题</label>
                 <input type="text" class="input-field" id="trTitle" placeholder="粘贴爆款视频标题">
             </div>
@@ -2418,6 +2701,7 @@ const TrendingModule = {
                 comments: '0',
                 collects: '0',
                 thumb: '视频',
+                category: document.getElementById('trCategory').value,
                 date: Storage.today(),
                 analysis: document.getElementById('trAnalysis').value.split('\n').filter(s => s.trim()),
                 adapt: document.getElementById('trAdapt').value.trim(),
@@ -3703,70 +3987,134 @@ const OutfitModule = {
 
     renderModelSVG() {
         const m = this.measurements;
-        // 基于围度计算小人比例（简化版）
-        const shoulderW = Math.max(30, Math.min(60, m.shoulder * 1.2));
-        const bustW = Math.max(25, Math.min(50, m.bust * 0.5));
-        const waistW = Math.max(20, Math.min(45, m.waist * 0.5));
-        const hipW = Math.max(25, Math.min(55, m.hip * 0.55));
-        const thighW = Math.max(15, Math.min(35, m.thigh * 0.45));
+        // 基于围度计算身体比例（更拟人化）
+        const cx = 70; // 中心X
+        const shoulderW = Math.max(30, Math.min(56, m.shoulder * 1.15));
+        const bustW = Math.max(26, Math.min(48, m.bust * 0.48));
+        const waistW = Math.max(22, Math.min(40, m.waist * 0.46));
+        const hipW = Math.max(28, Math.min(52, m.hip * 0.52));
+        const thighW = Math.max(14, Math.min(28, m.thigh * 0.4));
 
         return `
-            <svg viewBox="0 0 140 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-                <!-- 头 -->
-                <circle cx="70" cy="30" r="22" fill="#FDEBD0" stroke="#5DADE2" stroke-width="1.5"/>
-                <!-- 头发 -->
-                <path d="M 48 25 Q 70 5, 92 25 Q 92 15, 70 10 Q 48 15, 48 25 Z" fill="#5DADE2" opacity="0.7"/>
+            <svg viewBox="0 0 140 340" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+                <defs>
+                    <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#FFE4C4"/>
+                        <stop offset="100%" stop-color="#F5D5A8"/>
+                    </linearGradient>
+                    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#85C1E9" stop-opacity="0.8"/>
+                        <stop offset="100%" stop-color="#5DADE2" stop-opacity="0.6"/>
+                    </linearGradient>
+                    <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3D2817"/>
+                        <stop offset="100%" stop-color="#5D3A1E"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- 头发后部 -->
+                <ellipse cx="${cx}" cy="32" rx="20" ry="22" fill="url(#hairGrad)"/>
+                <!-- 脸 -->
+                <ellipse cx="${cx}" cy="35" rx="17" ry="20" fill="url(#skinGrad)" stroke="#D4A96A" stroke-width="0.8"/>
+                <!-- 头发前部刘海 -->
+                <path d="M ${cx-18} 22 Q ${cx-10} 12 ${cx} 14 Q ${cx+10} 12 ${cx+18} 22 Q ${cx+14} 18 ${cx+8} 20 Q ${cx} 16 ${cx-8} 20 Q ${cx-14} 18 ${cx-18} 22 Z" fill="url(#hairGrad)"/>
+                <!-- 头发侧边 -->
+                <path d="M ${cx-19} 28 Q ${cx-22} 45 ${cx-16} 55 L ${cx-14} 55 Q ${cx-18} 45 ${cx-16} 30 Z" fill="url(#hairGrad)"/>
+                <path d="M ${cx+19} 28 Q ${cx+22} 45 ${cx+16} 55 L ${cx+14} 55 Q ${cx+18} 45 ${cx+16} 30 Z" fill="url(#hairGrad)"/>
+                <!-- 眼睛 -->
+                <ellipse cx="${cx-6}" cy="36" rx="2.5" ry="3" fill="#333"/>
+                <ellipse cx="${cx+6}" cy="36" rx="2.5" ry="3" fill="#333"/>
+                <!-- 眼睛高光 -->
+                <circle cx="${cx-5.5}" cy="35" r="0.8" fill="white"/>
+                <circle cx="${cx+6.5}" cy="35" r="0.8" fill="white"/>
+                <!-- 眉毛 -->
+                <path d="M ${cx-9} 31 Q ${cx-6} 29 ${cx-3} 31" stroke="#5D3A1E" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M ${cx+3} 31 Q ${cx+6} 29 ${cx+9} 31" stroke="#5D3A1E" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <!-- 鼻子 -->
+                <path d="M ${cx-1} 40 Q ${cx} 42 ${cx+1} 40" stroke="#D4A96A" stroke-width="0.8" fill="none"/>
+                <!-- 嘴 -->
+                <path d="M ${cx-4} 45 Q ${cx} 48 ${cx+4} 45" stroke="#E74C3C" stroke-width="1.2" fill="#FFB6C1" fill-opacity="0.5" stroke-linecap="round"/>
+                <!-- 腮红 -->
+                <circle cx="${cx-12}" cy="42" r="3.5" fill="#FFB6C1" opacity="0.4"/>
+                <circle cx="${cx+12}" cy="42" r="3.5" fill="#FFB6C1" opacity="0.4"/>
+
                 <!-- 脖子 -->
-                <rect x="65" y="50" width="10" height="12" fill="#FDEBD0"/>
-                <!-- 身体（基于肩宽、胸围、腰围） -->
-                <path d="M ${70 - shoulderW/2} 62 
-                         L ${70 + shoulderW/2} 62
-                         L ${70 + bustW/2} 90
-                         L ${70 + waistW/2} 130
-                         L ${70 - waistW/2} 130
-                         L ${70 - bustW/2} 90 Z" 
-                      fill="#85C1E9" stroke="#5DADE2" stroke-width="1.5"/>
+                <path d="M ${cx-5} 53 L ${cx-5} 60 L ${cx+5} 60 L ${cx+5} 53 Z" fill="url(#skinGrad)"/>
+                <!-- 锁骨 -->
+                <path d="M ${cx-12} 62 Q ${cx-6} 64 ${cx} 62 Q ${cx+6} 64 ${cx+12} 62" stroke="#D4A96A" stroke-width="0.8" fill="none" opacity="0.5"/>
+
+                <!-- 上半身（肩→胸→腰） -->
+                <path d="M ${cx - shoulderW/2} 64
+                         Q ${cx - shoulderW/2 - 3} 68 ${cx - bustW/2} 92
+                         Q ${cx - waistW/2} 115 ${cx - waistW/2} 135
+                         L ${cx + waistW/2} 135
+                         Q ${cx + waistW/2} 115 ${cx + bustW/2} 92
+                         Q ${cx + shoulderW/2 + 3} 68 ${cx + shoulderW/2} 64 Z"
+                      fill="url(#bodyGrad)" stroke="#5DADE2" stroke-width="1.2"/>
                 <!-- 胸围标注线 -->
-                <line x1="${70 - bustW/2 - 5}" y1="90" x2="${70 + bustW/2 + 5}" y2="90" 
-                      stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+                <line x1="${cx - bustW/2 - 6}" y1="92" x2="${cx + bustW/2 + 6}" y2="92"
+                      stroke="#E74C3C" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.4"/>
                 <!-- 腰围标注线 -->
-                <line x1="${70 - waistW/2 - 5}" y1="130" x2="${70 + waistW/2 + 5}" y2="130" 
-                      stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+                <line x1="${cx - waistW/2 - 6}" y1="135" x2="${cx + waistW/2 + 6}" y2="135"
+                      stroke="#E74C3C" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.4"/>
+
                 <!-- 臀部 -->
-                <path d="M ${70 - waistW/2} 130
-                         L ${70 - hipW/2} 160
-                         L ${70 + hipW/2} 160
-                         L ${70 + waistW/2} 130 Z"
-                      fill="#85C1E9" stroke="#5DADE2" stroke-width="1.5"/>
-                <!-- 左腿 -->
-                <path d="M ${70 - hipW/4} 160
-                         L ${70 - hipW/4 - 5} 280
-                         L ${70 - hipW/4 + 2} 280
-                         L ${70 - hipW/4 + 7} 160 Z"
-                      fill="#FDEBD0" stroke="#5DADE2" stroke-width="1"/>
+                <path d="M ${cx - waistW/2} 135
+                         Q ${cx - hipW/2 - 2} 150 ${cx - hipW/2} 165
+                         L ${cx + hipW/2} 165
+                         Q ${cx + hipW/2 + 2} 150 ${cx + waistW/2} 135 Z"
+                      fill="url(#bodyGrad)" stroke="#5DADE2" stroke-width="1.2"/>
+
+                <!-- 左腿（带膝盖） -->
+                <path d="M ${cx - hipW/4 - 3} 165
+                         Q ${cx - hipW/4 - 4} 220 ${cx - hipW/4 - 2} 275
+                         L ${cx - hipW/4 + 4} 275
+                         Q ${cx - hipW/4 + 2} 220 ${cx - hipW/4 + 3} 165 Z"
+                      fill="url(#skinGrad)" stroke="#D4A96A" stroke-width="0.8"/>
+                <!-- 左膝盖 -->
+                <ellipse cx="${cx - hipW/4}" cy="220" rx="4" ry="3" fill="#F5D5A8" opacity="0.6"/>
+
                 <!-- 右腿 -->
-                <path d="M ${70 + hipW/4} 160
-                         L ${70 + hipW/4 + 5} 280
-                         L ${70 + hipW/4 - 2} 280
-                         L ${70 + hipW/4 - 7} 160 Z"
-                      fill="#FDEBD0" stroke="#5DADE2" stroke-width="1"/>
-                <!-- 左臂 -->
-                <path d="M ${70 - shoulderW/2} 65
-                         L ${70 - shoulderW/2 - 8} 140
-                         L ${70 - shoulderW/2 - 3} 140
-                         L ${70 - shoulderW/2 + 2} 65 Z"
-                      fill="#FDEBD0" stroke="#5DADE2" stroke-width="1"/>
+                <path d="M ${cx + hipW/4 + 3} 165
+                         Q ${cx + hipW/4 + 4} 220 ${cx + hipW/4 + 2} 275
+                         L ${cx + hipW/4 - 4} 275
+                         Q ${cx + hipW/4 - 2} 220 ${cx + hipW/4 - 3} 165 Z"
+                      fill="url(#skinGrad)" stroke="#D4A96A" stroke-width="0.8"/>
+                <!-- 右膝盖 -->
+                <ellipse cx="${cx + hipW/4}" cy="220" rx="4" ry="3" fill="#F5D5A8" opacity="0.6"/>
+
+                <!-- 左脚 -->
+                <ellipse cx="${cx - hipW/4 + 1}" cy="280" rx="6" ry="3" fill="#F5D5A8" stroke="#D4A96A" stroke-width="0.8"/>
+                <!-- 右脚 -->
+                <ellipse cx="${cx + hipW/4 - 1}" cy="280" rx="6" ry="3" fill="#F5D5A8" stroke="#D4A96A" stroke-width="0.8"/>
+
+                <!-- 左臂（带手肘） -->
+                <path d="M ${cx - shoulderW/2} 66
+                         Q ${cx - shoulderW/2 - 10} 90 ${cx - shoulderW/2 - 8} 130
+                         Q ${cx - shoulderW/2 - 6} 145 ${cx - shoulderW/2 - 3} 148
+                         L ${cx - shoulderW/2 + 1} 146
+                         Q ${cx - shoulderW/2 - 1} 130 ${cx - shoulderW/2 - 3} 95
+                         Q ${cx - shoulderW/2 - 1} 80 ${cx - shoulderW/2 + 2} 68 Z"
+                      fill="url(#skinGrad)" stroke="#D4A96A" stroke-width="0.8"/>
+                <!-- 左手 -->
+                <circle cx="${cx - shoulderW/2 - 1}" cy="150" r="3.5" fill="url(#skinGrad)" stroke="#D4A96A" stroke-width="0.8"/>
+
                 <!-- 右臂 -->
-                <path d="M ${70 + shoulderW/2} 65
-                         L ${70 + shoulderW/2 + 8} 140
-                         L ${70 + shoulderW/2 + 3} 140
-                         L ${70 + shoulderW/2 - 2} 65 Z"
-                      fill="#FDEBD0" stroke="#5DADE2" stroke-width="1"/>
+                <path d="M ${cx + shoulderW/2} 66
+                         Q ${cx + shoulderW/2 + 10} 90 ${cx + shoulderW/2 + 8} 130
+                         Q ${cx + shoulderW/2 + 6} 145 ${cx + shoulderW/2 + 3} 148
+                         L ${cx + shoulderW/2 - 1} 146
+                         Q ${cx + shoulderW/2 + 1} 130 ${cx + shoulderW/2 + 3} 95
+                         Q ${cx + shoulderW/2 + 1} 80 ${cx + shoulderW/2 - 2} 68 Z"
+                      fill="url(#skinGrad)" stroke="#D4A96A" stroke-width="0.8"/>
+                <!-- 右手 -->
+                <circle cx="${cx + shoulderW/2 + 1}" cy="150" r="3.5" fill="url(#skinGrad)" stroke="#D4A96A" stroke-width="0.8"/>
+
                 <!-- 围度数值标注 -->
-                <text x="100" y="93" font-size="8" fill="#7F8C8D">胸 ${m.bust}</text>
-                <text x="100" y="133" font-size="8" fill="#7F8C8D">腰 ${m.waist}</text>
-                <text x="100" y="163" font-size="8" fill="#7F8C8D">臀 ${m.hip}</text>
-                <text x="100" y="73" font-size="8" fill="#7F8C8D">肩 ${m.shoulder}</text>
+                <text x="102" y="73" font-size="7" fill="#7F8C8D">肩 ${m.shoulder}</text>
+                <text x="102" y="95" font-size="7" fill="#7F8C8D">胸 ${m.bust}</text>
+                <text x="102" y="138" font-size="7" fill="#7F8C8D">腰 ${m.waist}</text>
+                <text x="102" y="168" font-size="7" fill="#7F8C8D">臀 ${m.hip}</text>
             </svg>
         `;
     },
@@ -3972,6 +4320,362 @@ const OutfitModule = {
 
 
 /**
+ * 日常记账模块
+ * 支持多账本（旅游、生活、美妆、美食等），预算追踪
+ */
+const AccountModule = {
+    books: [],
+    records: [],
+
+    init() {
+        this.books = Storage.get('accountBooks', []);
+        this.records = Storage.get('accountRecords', []);
+        if (this.books.length === 0) {
+            this.loadDefaultData();
+        }
+        this.render();
+    },
+
+    loadDefaultData() {
+        const defaults = [
+            { id: 1, name: '旅游基金', budget: 5000, spent: 1200, color: 'travel', icon: 'T' },
+            { id: 2, name: '日常生活', budget: 3000, spent: 1850, color: 'life', icon: 'L' },
+            { id: 3, name: '美妆护肤', budget: 800, spent: 420, color: 'beauty', icon: 'B' }
+        ];
+        this.books = defaults;
+
+        // 默认记录
+        this.records = [
+            { id: Date.now() + 1, bookId: 1, type: 'expense', amount: 680, note: '机票定金', date: Storage.today() },
+            { id: Date.now() + 2, bookId: 1, type: 'expense', amount: 520, note: '酒店预订', date: Storage.today() },
+            { id: Date.now() + 3, bookId: 2, type: 'expense', amount: 35, note: '午餐', date: Storage.today() },
+            { id: Date.now() + 4, bookId: 2, type: 'expense', amount: 88, note: '超市采购', date: Storage.today() },
+            { id: Date.now() + 5, bookId: 3, type: 'expense', amount: 199, note: '粉底液', date: Storage.today() },
+            { id: Date.now() + 6, bookId: 3, type: 'expense', amount: 221, note: '精华液', date: Storage.today() },
+            { id: Date.now() + 7, bookId: 2, type: 'income', amount: 500, note: '闲鱼卖出', date: Storage.today() }
+        ];
+
+        Storage.set('accountBooks', this.books);
+        Storage.set('accountRecords', this.records);
+    },
+
+    render() {
+        const container = document.getElementById('mainContent');
+        const today = Storage.today();
+        const todayRecords = this.records.filter(r => r.date === today);
+        const totalExpense = todayRecords.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+        const totalIncome = todayRecords.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
+
+        container.innerHTML = `
+            <div class="module-section active">
+                <div class="section-header">
+                    <div>
+                        <div class="section-header-title">日常记账</div>
+                        <div class="section-header-subtitle">多账本管理 + 预算追踪</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="addRecordBtn">+ 记一笔</button>
+                </div>
+
+                <!-- 今日汇总 -->
+                <div class="account-summary">
+                    <div class="account-summary-card">
+                        <div class="account-summary-label">今日支出</div>
+                        <div class="account-summary-value expense">${totalExpense.toFixed(2)}</div>
+                    </div>
+                    <div class="account-summary-card">
+                        <div class="account-summary-label">今日收入</div>
+                        <div class="account-summary-value income">${totalIncome.toFixed(2)}</div>
+                    </div>
+                </div>
+
+                <!-- 账本列表 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-title-icon">#</span>
+                        我的账本
+                        <button class="btn btn-outline btn-sm" id="addBookBtn" style="margin-left:auto">新建账本</button>
+                    </div>
+                    <div id="bookList"></div>
+                </div>
+
+                <!-- 今日记录 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-title-icon">$</span>
+                        今日记录
+                    </div>
+                    <div id="recordList"></div>
+                </div>
+
+                <div class="shin-footer">
+                    <div class="shin-footer-deco" id="shinFooterDeco"></div>
+                    <div>记账要坚持哦~ 加油！</div>
+                </div>
+            </div>
+        `;
+
+        this.renderBooks();
+        this.renderRecords();
+        this.renderFooterDeco();
+        this.bindEvents();
+    },
+
+    renderBooks() {
+        const listEl = document.getElementById('bookList');
+        if (!listEl) return;
+
+        const colorMap = {
+            travel: '#FF8C69', life: '#5DADE2', beauty: '#FFB6C1',
+            food: '#FFE66D', shopping: '#48C9B0', other: '#DEB887'
+        };
+
+        listEl.innerHTML = this.books.map(book => {
+            const percent = book.budget > 0 ? Math.min(100, Math.round((book.spent / book.budget) * 100)) : 0;
+            const remaining = book.budget - book.spent;
+            const isOver = remaining < 0;
+            const barColor = colorMap[book.color] || '#5DADE2';
+
+            return `
+                <div class="account-book-card" data-color="${book.color}">
+                    <div class="account-book-header">
+                        <span class="account-book-name">${book.icon} ${this.escapeHtml(book.name)}</span>
+                        <button class="account-delete" data-book-id="${book.id}" title="删除账本">✕</button>
+                    </div>
+                    <div class="account-book-amount">${book.spent.toFixed(2)} / ${book.budget.toFixed(2)}</div>
+                    <div class="account-book-progress">
+                        <div class="account-book-progress-fill" style="width:${percent}%;background:${barColor}"></div>
+                    </div>
+                    <div class="account-book-meta">
+                        <span>已用 ${percent}%</span>
+                        <span style="color:${isOver ? '#E74C3C' : '#27AE60'}">${isOver ? '超支 ' : '剩余 '}${Math.abs(remaining).toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    },
+
+    renderRecords() {
+        const listEl = document.getElementById('recordList');
+        if (!listEl) return;
+
+        const today = Storage.today();
+        const todayRecords = this.records.filter(r => r.date === today).sort((a, b) => b.id - a.id);
+        const bookMap = {};
+        this.books.forEach(b => bookMap[b.id] = b);
+
+        const iconMap = { travel: 'T', life: 'L', beauty: 'B', food: 'F', shopping: 'S', other: 'O' };
+        const colorMap = {
+            travel: '#FF8C69', life: '#5DADE2', beauty: '#FFB6C1',
+            food: '#FFE66D', shopping: '#48C9B0', other: '#DEB887'
+        };
+
+        if (todayRecords.length === 0) {
+            listEl.innerHTML = `<div class="empty-state" style="padding:20px"><div class="empty-state-text">今天还没有记账记录</div></div>`;
+            return;
+        }
+
+        listEl.innerHTML = todayRecords.map(r => {
+            const book = bookMap[r.bookId] || { name: '未知', color: 'other', icon: '?' };
+            const bgColor = colorMap[book.color] || '#5DADE2';
+            return `
+                <div class="account-record-item">
+                    <div class="account-record-icon" style="background:${bgColor}20;color:${bgColor}">${book.icon || '?'}</div>
+                    <div class="account-record-info">
+                        <div class="account-record-note">${this.escapeHtml(r.note || '无备注')}</div>
+                        <div class="account-record-date">${book.name}</div>
+                    </div>
+                    <span class="account-record-amount ${r.type}">${r.type === 'expense' ? '-' : '+'}${r.amount.toFixed(2)}</span>
+                    <button class="account-delete" data-record-id="${r.id}">✕</button>
+                </div>
+            `;
+        }).join('');
+    },
+
+    renderFooterDeco() {
+        const el = document.getElementById('shinFooterDeco');
+        if (!el) return;
+        el.innerHTML = this.getShinSVG(40);
+    },
+
+    getShinSVG(size) {
+        const s = size || 56;
+        return `<svg viewBox="0 0 80 80" width="${s}" height="${s}" xmlns="http://www.w3.org/2000/svg">
+            <!-- 脸 -->
+            <ellipse cx="40" cy="38" rx="20" ry="22" fill="#FFE4C4" stroke="#DEB887" stroke-width="1"/>
+            <!-- 眉毛 -->
+            <path d="M28 30 Q32 27 36 30" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M44 30 Q48 27 52 30" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- 眼睛 -->
+            <circle cx="33" cy="35" r="2.5" fill="#333"/>
+            <circle cx="47" cy="35" r="2.5" fill="#333"/>
+            <!-- 腮红 -->
+            <circle cx="28" cy="42" r="4" fill="#FFB6C1" opacity="0.5"/>
+            <circle cx="52" cy="42" r="4" fill="#FFB6C1" opacity="0.5"/>
+            <!-- 嘴 -->
+            <path d="M35 46 Q40 50 45 46" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- 头发 -->
+            <path d="M20 28 Q25 15 40 14 Q55 15 60 28 Q58 22 50 20 Q45 16 40 17 Q35 16 30 20 Q22 22 20 28 Z" fill="#333"/>
+        </svg>`;
+    },
+
+    bindEvents() {
+        const container = document.getElementById('mainContent');
+
+        const addRecordBtn = document.getElementById('addRecordBtn');
+        if (addRecordBtn) {
+            addRecordBtn.addEventListener('click', () => this.showAddRecordModal());
+        }
+
+        const addBookBtn = document.getElementById('addBookBtn');
+        if (addBookBtn) {
+            addBookBtn.addEventListener('click', () => this.showAddBookModal());
+        }
+
+        container.addEventListener('click', (e) => {
+            if (e.target.hasAttribute('data-record-id')) {
+                this.deleteRecord(e.target.dataset.recordId);
+            }
+            if (e.target.hasAttribute('data-book-id')) {
+                if (confirm('确定删除这个账本吗？相关记录也会删除。')) {
+                    this.deleteBook(e.target.dataset.bookId);
+                }
+            }
+        });
+    },
+
+    showAddRecordModal() {
+        const bookOptions = this.books.map(b =>
+            `<option value="${b.id}">${b.icon} ${b.name}</option>`
+        ).join('');
+
+        const modal = App.createModal('记一笔', `
+            <div class="form-group">
+                <label class="form-label">选择账本</label>
+                <select class="input-field" id="recBookId">
+                    ${bookOptions}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">类型</label>
+                <select class="input-field" id="recType">
+                    <option value="expense">支出</option>
+                    <option value="income">收入</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">金额</label>
+                <input type="number" class="input-field" id="recAmount" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+                <label class="form-label">备注</label>
+                <input type="text" class="input-field" id="recNote" placeholder="如：午餐、机票、工资">
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            const bookId = parseInt(document.getElementById('recBookId').value);
+            const type = document.getElementById('recType').value;
+            const amount = parseFloat(document.getElementById('recAmount').value);
+            const note = document.getElementById('recNote').value.trim();
+            if (!amount || amount <= 0) return;
+
+            this.records.push({
+                id: Date.now() + Math.random(),
+                bookId, type, amount, note,
+                date: Storage.today()
+            });
+
+            // 更新账本已花费金额
+            const book = this.books.find(b => b.id === bookId);
+            if (book) {
+                if (type === 'expense') book.spent += amount;
+                else book.spent -= amount;
+            }
+
+            Storage.set('accountRecords', this.records);
+            Storage.set('accountBooks', this.books);
+            App.closeModal();
+            this.render();
+        });
+    },
+
+    showAddBookModal() {
+        const modal = App.createModal('新建账本', `
+            <div class="form-group">
+                <label class="form-label">账本名称</label>
+                <input type="text" class="input-field" id="bookName" placeholder="如：旅游基金、日常开销">
+            </div>
+            <div class="form-group">
+                <label class="form-label">预算金额</label>
+                <input type="number" class="input-field" id="bookBudget" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+                <label class="form-label">图标字母</label>
+                <input type="text" class="input-field" id="bookIcon" placeholder="如 T" maxlength="2" style="text-transform:uppercase">
+            </div>
+            <div class="form-group">
+                <label class="form-label">颜色分类</label>
+                <select class="input-field" id="bookColor">
+                    <option value="travel">旅游橙</option>
+                    <option value="life">生活蓝</option>
+                    <option value="beauty">美妆粉</option>
+                    <option value="food">美食黄</option>
+                    <option value="shopping">购物绿</option>
+                    <option value="other">其他棕</option>
+                </select>
+            </div>
+        `);
+
+        modal.querySelector('.btn-primary').addEventListener('click', () => {
+            const name = document.getElementById('bookName').value.trim();
+            const budget = parseFloat(document.getElementById('bookBudget').value) || 0;
+            const icon = (document.getElementById('bookIcon').value.trim() || name.charAt(0)).toUpperCase();
+            const color = document.getElementById('bookColor').value;
+            if (!name) return;
+
+            this.books.push({
+                id: Date.now() + Math.random(),
+                name, budget, spent: 0, color, icon
+            });
+            Storage.set('accountBooks', this.books);
+            App.closeModal();
+            this.render();
+        });
+    },
+
+    deleteRecord(id) {
+        const record = this.records.find(r => String(r.id) === String(id));
+        if (record) {
+            // 回退账本金额
+            const book = this.books.find(b => b.id === record.bookId);
+            if (book) {
+                if (record.type === 'expense') book.spent -= record.amount;
+                else book.spent += record.amount;
+            }
+        }
+        this.records = this.records.filter(r => String(r.id) !== String(id));
+        Storage.set('accountRecords', this.records);
+        Storage.set('accountBooks', this.books);
+        this.render();
+    },
+
+    deleteBook(id) {
+        this.books = this.books.filter(b => String(b.id) !== String(id));
+        this.records = this.records.filter(r => String(r.bookId) !== String(id));
+        Storage.set('accountBooks', this.books);
+        Storage.set('accountRecords', this.records);
+        this.render();
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+};
+
+
+/**
  * 主应用控制器
  */
 const App = {
@@ -3984,15 +4688,41 @@ const App = {
         weightloss: WeightLossModule,
         dance: DanceModule,
         birthday: BirthdayModule,
-        outfit: OutfitModule
+        outfit: OutfitModule,
+        account: AccountModule
     },
 
     init() {
         this.updateHeader();
+        this.renderMascot();
         this.bindNavEvents();
         // 默认收起侧边栏，直接显示待办内容
         document.getElementById('sidebar').classList.add('closed');
         this.switchModule('todo');
+    },
+
+    renderMascot() {
+        const el = document.getElementById('headerMascot');
+        if (!el) return;
+        el.innerHTML = `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+            <!-- 脸 -->
+            <ellipse cx="40" cy="40" rx="22" ry="24" fill="#FFE4C4" stroke="#DEB887" stroke-width="1.5"/>
+            <!-- 眉毛（粗粗的） -->
+            <path d="M25 30 Q31 26 37 30" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M43 30 Q49 26 55 30" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- 眼睛 -->
+            <circle cx="32" cy="36" r="3" fill="#333"/>
+            <circle cx="48" cy="36" r="3" fill="#333"/>
+            <!-- 腮红 -->
+            <circle cx="26" cy="44" r="5" fill="#FFB6C1" opacity="0.6"/>
+            <circle cx="54" cy="44" r="5" fill="#FFB6C1" opacity="0.6"/>
+            <!-- 嘴 -->
+            <path d="M34 48 Q40 53 46 48" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- 头发（黑色块） -->
+            <path d="M18 30 Q23 14 40 12 Q57 14 62 30 Q60 22 50 19 Q45 14 40 16 Q35 14 30 19 Q20 22 18 30 Z" fill="#333"/>
+            <!-- 红色T恤领子 -->
+            <path d="M28 64 Q40 60 52 64 L50 72 Q40 70 30 72 Z" fill="#FF6B6B"/>
+        </svg>`;
     },
 
     updateHeader() {
@@ -4168,6 +4898,8 @@ const App = {
 // 启动应用
 document.addEventListener('DOMContentLoaded', () => App.init());
 
-    </script>
+
+
+</script>
 </body>
 </html>
